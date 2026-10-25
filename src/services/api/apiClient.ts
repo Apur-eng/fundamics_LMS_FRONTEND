@@ -11,6 +11,7 @@
 
 import { Platform } from 'react-native';
 import { ApiResponse } from '../../types/api';
+import { storageService } from '../storage/storageService';
 
 // Configurable flag for offline / mock testing: can be toggled via env
 export const USE_MOCK_API = process.env.EXPO_PUBLIC_USE_MOCK === 'true';
@@ -25,7 +26,9 @@ const isDev = typeof __DEV__ !== 'undefined' ? __DEV__ : process.env.NODE_ENV !=
  * - Trimming trailing slashes
  */
 export const normalizeApiBaseUrl = (rawUrl?: string): string => {
-  let url = (rawUrl || 'http://127.0.0.1:8000/api/v1').trim().replace(/\/+$/, '');
+  let url = (rawUrl || 'https://fundamics-lms-backend.onrender.com/api/v1')
+    .trim()
+    .replace(/\/+$/, '');
 
   if (Platform.OS === 'android' && (url.includes('127.0.0.1') || url.includes('localhost'))) {
     url = url.replace('127.0.0.1', '10.0.2.2').replace('localhost', '10.0.2.2');
@@ -34,7 +37,7 @@ export const normalizeApiBaseUrl = (rawUrl?: string): string => {
   return url.endsWith('/api/v1') ? url : `${url}/api/v1`;
 };
 
-// Points to configured FastAPI backend (Dev: 127.0.0.1:8000/api/v1, Preview/Prod: custom domain/api/v1)
+// Points to the configured FastAPI backend (defaults to the hosted Render service).
 export const BASE_URL = normalizeApiBaseUrl(
   process.env.EXPO_PUBLIC_API_BASE_URL || process.env.API_BASE_URL
 );
@@ -219,6 +222,17 @@ class ApiClient {
       ...(options.headers as Record<string, string>),
     };
 
+    if (!this.authToken) {
+      try {
+        const stored = await storageService.getAuthToken();
+        if (stored) {
+          this.authToken = stored;
+        }
+      } catch {
+        // Fallback silently if storage unavailable
+      }
+    }
+
     if (this.authToken) {
       headers['Authorization'] = `Bearer ${this.authToken}`;
     }
@@ -354,6 +368,67 @@ class ApiClient {
 
   public get<T>(endpoint: string, options?: ApiClientOptions): Promise<ApiResponse<T>> {
     return this.request<T>(endpoint, { ...options, method: 'GET' });
+  }
+
+  /**
+   * Fetches a binary resource (PDF, image) as a Blob, injecting the auth token.
+   * Use this instead of `get()` for file-download endpoints.
+   */
+  public async fetchBlob(
+    endpoint: string,
+    options: ApiClientOptions = {}
+  ): Promise<Blob> {
+    const url = buildApiUrl(endpoint);
+    const timeoutMs = options.timeoutMs || DEFAULT_TIMEOUT_MS;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+    const headers: Record<string, string> = {
+      Accept: '*/*',
+      ...(options.headers as Record<string, string>),
+    };
+
+    if (!this.authToken) {
+      try {
+        const stored = await storageService.getAuthToken();
+        if (stored) {
+          this.authToken = stored;
+        }
+      } catch {
+        // Fallback silently if storage unavailable
+      }
+    }
+
+    if (this.authToken) {
+      headers['Authorization'] = `Bearer ${this.authToken}`;
+    }
+
+    try {
+      const response = await fetch(url, {
+        method: 'GET',
+        headers,
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
+
+      if (response.status === 401) {
+        this.unauthorizedHandler?.();
+        const formatted = categorizeApiError(401, 'Session expired. Please sign in again.', 'UNAUTHORIZED');
+        throw new ApiError(formatted.message, 401, null, 'UNAUTHORIZED', formatted.title, formatted.category);
+      }
+
+      if (!response.ok) {
+        const formatted = categorizeApiError(response.status, `Document download failed (${response.status})`);
+        throw new ApiError(formatted.message, response.status, null, `HTTP_${response.status}`, formatted.title, formatted.category);
+      }
+
+      return response.blob();
+    } catch (err: any) {
+      clearTimeout(timer);
+      if (err instanceof ApiError) throw err;
+      const formatted = categorizeApiError(0, err?.message, 'CONNECTION_ERROR');
+      throw new ApiError(formatted.message, 0, null, 'CONNECTION_ERROR', formatted.title, formatted.category);
+    }
   }
 
   public post<T>(

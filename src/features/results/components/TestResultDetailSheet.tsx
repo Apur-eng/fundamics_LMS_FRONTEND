@@ -1,5 +1,14 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  ActivityIndicator,
+  Linking,
+  Alert,
+  Platform,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../../theme';
 import { Text } from '../../../components/common/Text';
@@ -27,20 +36,16 @@ export const TestResultDetailSheet: React.FC<TestResultDetailSheetProps> = ({
   const [downloading, setDownloading] = useState(false);
   const [viewing, setViewing] = useState(false);
   const [docError, setDocError] = useState<string | null>(null);
+  const [loadingResultId, setLoadingResultId] = useState<string | null>(null);
 
   if (!result) return null;
 
   const percentage = Math.round((result.score / result.maxScore) * 100);
   const isDistinction = percentage >= 90;
 
-  // Format date
   const dateObj = new Date(result.date);
   const dateFormatted = !isNaN(dateObj.getTime())
-    ? dateObj.toLocaleDateString('en-IN', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      })
+    ? dateObj.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
     : result.date;
 
   const handleDownload = async () => {
@@ -77,14 +82,62 @@ export const TestResultDetailSheet: React.FC<TestResultDetailSheetProps> = ({
     }
   };
 
+  const handleViewCopy = async (resultId: string, subjectName?: string) => {
+    if (loadingResultId) return;
+
+    try {
+      setLoadingResultId(resultId);
+      const url = await studentService.fetchResultDocumentAsUrl(resultId);
+
+      if (Platform.OS === 'web') {
+        if (typeof window !== 'undefined') {
+          const opened = window.open(url, '_blank');
+          if (!opened && typeof document !== 'undefined') {
+            const anchor = document.createElement('a');
+            anchor.href = url;
+            anchor.target = '_blank';
+            anchor.rel = 'noopener noreferrer';
+            document.body.appendChild(anchor);
+            anchor.click();
+            document.body.removeChild(anchor);
+          }
+        } else {
+          await Linking.openURL(url);
+        }
+      } else {
+        const canOpen = await Linking.canOpenURL(url).catch(() => false);
+        if (canOpen) {
+          await Linking.openURL(url);
+        } else {
+          await Linking.openURL(url).catch(() => {
+            Alert.alert(
+              'Cannot Open File',
+              'Your mobile device does not have an application configured to open this document format.'
+            );
+          });
+        }
+      }
+    } catch (err: any) {
+      console.warn('[ViewCopy] Error opening copy:', err);
+      Alert.alert(
+        'Unable to Open Copy',
+        err?.message ||
+          `Could not retrieve the evaluated copy for ${subjectName || 'this subject'}. Please verify your network connection or contact academic administration.`
+      );
+    } finally {
+      setLoadingResultId(null);
+    }
+  };
+
+  const hasAnyDocument = result.subjectResults?.some((s) => s.hasDocument) ?? false;
+
   return (
     <ModalSheet visible={visible} onClose={onClose} title="TEST RESULT">
       <ScrollView bounces={false} contentContainerStyle={styles.content}>
+
         {/* Test Name & Date */}
         <View style={styles.headerBlock}>
-          <Text variant="h2" color="primary" weight="700">
-            {result.testName}
-          </Text>
+          <Text variant="h2" color="primary" weight="700">{result.testName}</Text>
           <Text variant="bodySmall" color="secondary" style={{ marginTop: 4 }}>
             Evaluated on {dateFormatted}
           </Text>
@@ -110,7 +163,6 @@ export const TestResultDetailSheet: React.FC<TestResultDetailSheetProps> = ({
           <Text variant="caption" color="secondary" weight="700" style={{ letterSpacing: 0.8 }}>
             FINAL EVALUATION
           </Text>
-
           <View style={styles.scoreRow}>
             <Text variant="hero" color="primary" weight="700" style={{ fontSize: 36, lineHeight: 42 }}>
               {result.score}
@@ -119,25 +171,14 @@ export const TestResultDetailSheet: React.FC<TestResultDetailSheetProps> = ({
               / {result.maxScore}
             </Text>
           </View>
-
           <View style={styles.badgeRow}>
-            <Badge
-              label={`${percentage}% Score`}
-              variant={isDistinction ? 'distinction' : 'accent'}
-              size="md"
-            />
+            <Badge label={`${percentage}% Score`} variant={isDistinction ? 'distinction' : 'accent'} size="md" />
             {isDistinction && (
-              <Badge
-                label="Distinction"
-                variant="distinction"
-                size="md"
-                style={{ marginLeft: spacing.sm }}
-              />
+              <Badge label="Distinction" variant="distinction" size="md" style={{ marginLeft: spacing.sm }} />
             )}
           </View>
         </View>
 
-        {/* Attached Scorecard Document Box (if present) */}
         {result.hasDocument && result.resultId && (
           <View
             style={[
@@ -231,48 +272,184 @@ export const TestResultDetailSheet: React.FC<TestResultDetailSheetProps> = ({
           </View>
         )}
 
+        {result.subjectResults && result.subjectResults.length > 0 && (
+          <View
+            style={[
+              styles.uploadsSection,
+              { borderColor: colors.border, borderRadius: borderRadius.lg, marginBottom: spacing.md },
+            ]}
+          >
+            <View
+              style={[
+                styles.uploadsSectionHeader,
+                {
+                  backgroundColor: colors.surfaceVariant,
+                  borderTopLeftRadius: borderRadius.lg,
+                  borderTopRightRadius: borderRadius.lg,
+                  padding: spacing.sm,
+                  paddingHorizontal: spacing.cardPadding,
+                },
+              ]}
+            >
+              <View
+                style={[
+                  styles.sectionIconBox,
+                  { backgroundColor: colors.primaryContainer, borderRadius: borderRadius.sm },
+                ]}
+              >
+                <Ionicons name="documents-outline" size={14} color={colors.primary} />
+              </View>
+              <View style={{ flex: 1, marginLeft: 6 }}>
+                <Text variant="caption" color="secondary" weight="700" style={{ letterSpacing: 0.8 }}>
+                  SUBJECT RESULTS &amp; UPLOADED COPIES
+                </Text>
+                <Text variant="caption" color="muted" style={{ marginTop: 1, fontSize: 10 }}>
+                  {hasAnyDocument
+                    ? 'Tap "View Copy" to open your scanned answer sheet'
+                    : 'No copies uploaded by faculty yet'}
+                </Text>
+              </View>
+              {hasAnyDocument && <Badge label="Available" variant="success" size="sm" />}
+            </View>
+
+            {result.subjectResults.map((sub, idx) => {
+              const isLast = idx === result.subjectResults!.length - 1;
+              const subPct = Math.round(sub.percentage);
+              const subIsDistinction = subPct >= 90;
+              const isLoadingThis = loadingResultId === sub.resultId;
+
+              return (
+                <View
+                  key={sub.resultId}
+                  style={[
+                    styles.subjectRow,
+                    { paddingHorizontal: spacing.cardPadding, paddingVertical: spacing.sm },
+                    !isLast && { borderBottomColor: colors.borderLight, borderBottomWidth: 1 },
+                  ]}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Text variant="body" color="primary" weight="600" numberOfLines={1}>
+                      {sub.subjectName}
+                    </Text>
+                    <View style={styles.marksRow}>
+                      <Text variant="caption" color="primary" weight="700">{sub.marksObtained}</Text>
+                      <Text variant="caption" color="muted">/{sub.maxMarks}</Text>
+                      <Badge
+                        label={`${subPct}%`}
+                        variant={subIsDistinction ? 'distinction' : 'accent'}
+                        size="sm"
+                        style={{ marginLeft: 6 }}
+                      />
+                      {sub.grade && (
+                        <View
+                          style={[
+                            styles.gradePill,
+                            { backgroundColor: colors.primaryContainer, borderRadius: borderRadius.sm, marginLeft: 5 },
+                          ]}
+                        >
+                          <Text variant="caption" color="primary" weight="700" style={{ fontSize: 10 }}>
+                            {sub.grade}
+                          </Text>
+                        </View>
+                      )}
+                    </View>
+                  </View>
+
+                  {sub.hasDocument ? (
+                    <TouchableOpacity
+                      onPress={() => handleViewCopy(sub.resultId, sub.subjectName)}
+                      activeOpacity={0.75}
+                      disabled={loadingResultId !== null}
+                      style={[
+                        styles.viewCopyBtn,
+                        {
+                          backgroundColor: isLoadingThis ? colors.surfaceVariant : colors.primaryContainer,
+                          borderRadius: borderRadius.full,
+                          borderColor: colors.primary,
+                          opacity: loadingResultId !== null && !isLoadingThis ? 0.6 : 1,
+                        },
+                      ]}
+                      accessibilityRole="button"
+                      accessibilityLabel={`View uploaded copy for ${sub.subjectName}`}
+                    >
+                      {isLoadingThis ? (
+                        <>
+                          <ActivityIndicator
+                            size="small"
+                            color={colors.primary}
+                            style={{ width: 14, height: 14, marginRight: 4 }}
+                          />
+                          <Text variant="caption" color="primary" weight="700" style={{ fontSize: 11 }}>
+                            Opening...
+                          </Text>
+                        </>
+                      ) : (
+                        <>
+                          <Ionicons name="eye-outline" size={13} color={colors.primary} />
+                          <Text variant="caption" color="primary" weight="700" style={{ marginLeft: 4, fontSize: 11 }}>
+                            View Copy
+                          </Text>
+                        </>
+                      )}
+                    </TouchableOpacity>
+                  ) : (
+                    <View
+                      style={[
+                        styles.noCopyIndicator,
+                        { backgroundColor: colors.surfaceVariant, borderRadius: borderRadius.full },
+                      ]}
+                    >
+                      <Ionicons name="cloud-offline-outline" size={12} color={colors.textMuted} />
+                      <Text variant="caption" color="muted" style={{ marginLeft: 3, fontSize: 10 }}>
+                        Not uploaded
+                      </Text>
+                    </View>
+                  )}
+                </View>
+              );
+            })}
+          </View>
+        )}
+
         {/* Academic Programme Metadata */}
         <View style={[styles.metaContainer, { borderTopColor: colors.borderLight, paddingTop: spacing.md }]}>
           <View style={styles.metaRow}>
-            <Text variant="caption" color="muted">
-              Examination Standard:
-            </Text>
-            <Text variant="caption" color="primary" weight="600">
-              Fundemics Board Simulation Series
-            </Text>
+            <Text variant="caption" color="muted">Examination Standard:</Text>
+            <Text variant="caption" color="primary" weight="600">Fundamics Board Simulation Series</Text>
           </View>
-
           <View style={[styles.metaRow, { marginTop: 6 }]}>
-            <Text variant="caption" color="muted">
-              Verification Status:
-            </Text>
-            <Text variant="caption" color="success" weight="600">
-              Official Faculty Verified
-            </Text>
+            <Text variant="caption" color="muted">Verification Status:</Text>
+            <Text variant="caption" color="success" weight="600">Official Faculty Verified</Text>
           </View>
         </View>
+
       </ScrollView>
     </ModalSheet>
   );
 };
 
 const styles = StyleSheet.create({
-  content: {
-    paddingBottom: 24,
-  },
+  content: { paddingBottom: 24 },
   headerBlock: {},
-  scoreCard: {
-    alignItems: 'center',
-  },
-  scoreRow: {
+  scoreCard: { alignItems: 'center' },
+  scoreRow: { flexDirection: 'row', alignItems: 'baseline', marginVertical: 8 },
+  badgeRow: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
+  uploadsSection: { borderWidth: 1, overflow: 'hidden' },
+  uploadsSectionHeader: { flexDirection: 'row', alignItems: 'center' },
+  sectionIconBox: { width: 26, height: 26, alignItems: 'center', justifyContent: 'center' },
+  subjectRow: { flexDirection: 'row', alignItems: 'center' },
+  marksRow: { flexDirection: 'row', alignItems: 'center', marginTop: 3, flexWrap: 'wrap' },
+  gradePill: { paddingHorizontal: 5, paddingVertical: 2 },
+  viewCopyBtn: {
     flexDirection: 'row',
-    alignItems: 'baseline',
-    marginVertical: 8,
-  },
-  badgeRow: {
-    flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderWidth: 1,
+    marginLeft: 8,
+    flexShrink: 0,
+    minWidth: 90,
+    justifyContent: 'center',
   },
   documentBox: {
     borderWidth: 1,
@@ -308,12 +485,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'transparent',
   },
-  metaContainer: {
-    borderTopWidth: 1,
-  },
-  metaRow: {
+  noCopyIndicator: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    marginLeft: 8,
+    flexShrink: 0,
   },
+  metaContainer: { borderTopWidth: 1 },
+  metaRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
 });

@@ -185,75 +185,74 @@ export const StudentResultsScreen: React.FC<StudentResultsScreenProps> = ({ onBa
         </View>
       ) : (
         <>
-        {/* Top Academic Performance Summary Card */}
-        <View
-          style={[
-            styles.kpiCard,
-            {
-              backgroundColor: colors.surface,
-              borderColor: colors.border,
-              borderRadius: borderRadius.lg,
-              padding: spacing.cardPadding,
-              marginBottom: spacing.lg,
-              ...shadows.sm,
-            },
-          ]}
-        >
-          <Text variant="caption" color="secondary" weight="700" style={{ letterSpacing: 0.8 }}>
-            YOUR OVERALL PERFORMANCE
-          </Text>
+          {/* Top Academic Performance Summary Card */}
+          <View
+            style={[
+              styles.kpiCard,
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+                borderRadius: borderRadius.lg,
+                padding: spacing.cardPadding,
+                marginBottom: spacing.lg,
+                ...shadows.sm,
+              },
+            ]}
+          >
+            <Text variant="caption" color="secondary" weight="700" style={{ letterSpacing: 0.8 }}>
+              YOUR OVERALL PERFORMANCE
+            </Text>
 
-          <View style={styles.kpiScoreRow}>
-            <Text variant="hero" color="primary" weight="700" style={{ fontSize: 36, lineHeight: 42 }}>
-              {averageScore}
-            </Text>
-            <Text variant="h3" color="muted" weight="600" style={{ marginLeft: 6, marginBottom: 4 }}>
-              / 100
-            </Text>
-            <Badge
-              label="Average Score"
-              variant="accent"
-              size="md"
-              style={{ marginLeft: 10 }}
-            />
+            <View style={styles.kpiScoreRow}>
+              <Text variant="hero" color="primary" weight="700" style={{ fontSize: 36, lineHeight: 42 }}>
+                {averageScore}
+              </Text>
+              <Text variant="h3" color="muted" weight="600" style={{ marginLeft: 6, marginBottom: 4 }}>
+                / 100
+              </Text>
+              <Badge
+                label="Average Score"
+                variant="accent"
+                size="md"
+                style={{ marginLeft: 10 }}
+              />
+            </View>
+
+            {/* Dual Meta Stats */}
+            <View style={[styles.metaRow, { borderTopColor: colors.borderLight, marginTop: spacing.md, paddingTop: spacing.md }]}>
+              <View style={styles.metaItem}>
+                <Text variant="h3" color="primary" weight="700">
+                  {highestScore}%
+                </Text>
+                <Text variant="caption" color="muted" style={{ marginTop: 2 }}>
+                  Best Score
+                </Text>
+              </View>
+
+              <View style={[styles.metaSeparator, { backgroundColor: colors.borderLight }]} />
+
+              <View style={styles.metaItem}>
+                <Text variant="h3" color="primary" weight="700">
+                  {testsCompleted}
+                </Text>
+                <Text variant="caption" color="muted" style={{ marginTop: 2 }}>
+                  Evaluations
+                </Text>
+              </View>
+
+              <View style={[styles.metaSeparator, { backgroundColor: colors.borderLight }]} />
+
+              <View style={styles.metaItem}>
+                <Text variant="h3" color={isUp ? 'success' : 'secondary'} weight="700">
+                  {isUp ? `+${deltaTrend}` : deltaTrend}
+                </Text>
+                <Text variant="caption" color="muted" style={{ marginTop: 2 }}>
+                  Point Delta
+                </Text>
+              </View>
+            </View>
           </View>
 
-          {/* Dual Meta Stats */}
-          <View style={[styles.metaRow, { borderTopColor: colors.borderLight, marginTop: spacing.md, paddingTop: spacing.md }]}>
-            <View style={styles.metaItem}>
-              <Text variant="h3" color="primary" weight="700">
-                {highestScore}%
-              </Text>
-              <Text variant="caption" color="muted" style={{ marginTop: 2 }}>
-                Best Score
-              </Text>
-            </View>
-
-            <View style={[styles.metaSeparator, { backgroundColor: colors.borderLight }]} />
-
-            <View style={styles.metaItem}>
-              <Text variant="h3" color="primary" weight="700">
-                {testsCompleted}
-              </Text>
-              <Text variant="caption" color="muted" style={{ marginTop: 2 }}>
-                Evaluations
-              </Text>
-            </View>
-
-            <View style={[styles.metaSeparator, { backgroundColor: colors.borderLight }]} />
-
-            <View style={styles.metaItem}>
-              <Text variant="h3" color={isUp ? 'success' : 'secondary'} weight="700">
-                {isUp ? `+${deltaTrend}` : deltaTrend}
-              </Text>
-              <Text variant="caption" color="muted" style={{ marginTop: 2 }}>
-                Point Delta
-              </Text>
-            </View>
-          </View>
-        </View>
-
-        {/* Performance Progression Trend Card */}
         {trendPoints.length >= 2 && (
           <View
             style={[
@@ -284,7 +283,6 @@ export const StudentResultsScreen: React.FC<StudentResultsScreenProps> = ({ onBa
               />
             </View>
 
-            {/* Bar track visualizer */}
             <View style={styles.chartContainer}>
               {trendPoints.map((point) => {
                 const heightPct = Math.max(15, Math.min(100, ((point.percentage - 70) / 30) * 100));
@@ -319,10 +317,8 @@ export const StudentResultsScreen: React.FC<StudentResultsScreenProps> = ({ onBa
           </View>
         )}
 
-        {/* Official Scorecards & PDF Reports */}
         <StudentResultDocumentsCard documents={documents} />
 
-        {/* Test History List */}
         <View
           style={[
             styles.historyCard,
@@ -340,7 +336,6 @@ export const StudentResultsScreen: React.FC<StudentResultsScreenProps> = ({ onBa
             TEST HISTORY
           </Text>
 
-          {/* Table Column Header */}
           <View style={[styles.tableHeader, { borderBottomColor: colors.borderLight, marginTop: spacing.sm }]}>
             <Text variant="caption" color="muted" weight="700" style={{ width: 60 }}>
               DATE
@@ -353,7 +348,6 @@ export const StudentResultsScreen: React.FC<StudentResultsScreenProps> = ({ onBa
             </Text>
           </View>
 
-          {/* Table Rows */}
           {results.map((item, index) => {
             const isLast = index === results.length - 1;
             const pct = Math.round((item.score / item.maxScore) * 100);
@@ -380,35 +374,35 @@ export const StudentResultsScreen: React.FC<StudentResultsScreenProps> = ({ onBa
                 <View style={{ width: 60 }}>
                   <Text variant="bodySmall" color="secondary" weight="600">
                     {dateStr}
-                  </Text>
-                </View>
-
-                <View style={{ flex: 1, paddingHorizontal: 8 }}>
-                  <Text variant="body" color="primary" weight="600" numberOfLines={1}>
-                    {item.testName}
-                  </Text>
-                  {item.subject && (
-                    <Text variant="caption" color="muted" style={{ marginTop: 2 }}>
-                      {item.subject}
                     </Text>
-                  )}
-                </View>
+                  </View>
 
-                <View style={{ width: 75, alignItems: 'flex-end' }}>
-                  <Text variant="body" color="primary" weight="700">
-                    {item.score}/{item.maxScore}
-                  </Text>
-                  <Badge
-                    label={`${pct}%`}
-                    variant={isDistinction ? 'distinction' : 'accent'}
-                    size="sm"
-                    style={{ marginTop: 2 }}
-                  />
-                </View>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
+                  <View style={{ flex: 1, paddingHorizontal: 8 }}>
+                    <Text variant="body" color="primary" weight="600" numberOfLines={1}>
+                      {item.testName}
+                    </Text>
+                    {item.subject && (
+                      <Text variant="caption" color="muted" style={{ marginTop: 2 }}>
+                        {item.subject}
+                      </Text>
+                    )}
+                  </View>
+
+                  <View style={{ width: 75, alignItems: 'flex-end' }}>
+                    <Text variant="body" color="primary" weight="700">
+                      {item.score}/{item.maxScore}
+                    </Text>
+                    <Badge
+                      label={`${pct}%`}
+                      variant={isDistinction ? 'distinction' : 'accent'}
+                      size="sm"
+                      style={{ marginTop: 2 }}
+                    />
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
 
         </>
       )}

@@ -150,6 +150,17 @@ export const MOCK_STUDENT_DASHBOARD: StudentDashboardData = {
       score: 96,
       maxScore: 100,
       date: '2026-09-28',
+      subjectResults: [
+        {
+          resultId: 'sub-res-01',
+          subjectName: 'Physics (Theory & Practical)',
+          marksObtained: 96,
+          maxMarks: 100,
+          percentage: 96,
+          grade: 'A1',
+          hasDocument: true,
+        },
+      ],
     },
     {
       id: 'res-02',
@@ -158,6 +169,17 @@ export const MOCK_STUDENT_DASHBOARD: StudentDashboardData = {
       score: 98,
       maxScore: 100,
       date: '2026-09-24',
+      subjectResults: [
+        {
+          resultId: 'sub-res-02',
+          subjectName: 'Mathematics',
+          marksObtained: 98,
+          maxMarks: 100,
+          percentage: 98,
+          grade: 'A1',
+          hasDocument: true,
+        },
+      ],
     },
     {
       id: 'res-03',
@@ -166,6 +188,17 @@ export const MOCK_STUDENT_DASHBOARD: StudentDashboardData = {
       score: 91,
       maxScore: 100,
       date: '2026-09-20',
+      subjectResults: [
+        {
+          resultId: 'sub-res-03',
+          subjectName: 'Organic Chemistry',
+          marksObtained: 91,
+          maxMarks: 100,
+          percentage: 91,
+          grade: 'A2',
+          hasDocument: false,
+        },
+      ],
     },
     {
       id: 'res-04',
@@ -174,6 +207,17 @@ export const MOCK_STUDENT_DASHBOARD: StudentDashboardData = {
       score: 87,
       maxScore: 100,
       date: '2026-09-15',
+      subjectResults: [
+        {
+          resultId: 'sub-res-04',
+          subjectName: 'Mechanics & Wave Optics',
+          marksObtained: 87,
+          maxMarks: 100,
+          percentage: 87,
+          grade: 'B1',
+          hasDocument: false,
+        },
+      ],
     },
   ],
   notices: [

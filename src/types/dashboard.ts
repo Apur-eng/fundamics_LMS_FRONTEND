@@ -8,6 +8,18 @@ export interface UpcomingClassItem {
   status: 'UPCOMING' | 'LIVE' | 'COMPLETED';
 }
 
+export interface SubjectResultItem {
+  /** The individual result_id — used to construct the document download URL */
+  resultId: string;
+  subjectName: string;
+  marksObtained: number;
+  maxMarks: number;
+  percentage: number;
+  grade: string | null;
+  /** Whether the admin has uploaded a scanned copy / scorecard for this result */
+  hasDocument: boolean;
+}
+
 export interface RecentResultItem {
   id: string;
   testName: string;
@@ -19,6 +31,8 @@ export interface RecentResultItem {
   documentFilename?: string | null;
   resultId?: string;
   publishedAt?: string | null;
+  /** Detailed per-subject breakdown including document availability */
+  subjectResults?: SubjectResultItem[];
 }
 
 export interface ResultDocumentItem {

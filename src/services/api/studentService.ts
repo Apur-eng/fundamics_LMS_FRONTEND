@@ -20,6 +20,7 @@ import {
 import {
   StudentDashboardData,
   RecentResultItem,
+  SubjectResultItem,
   NoticeItem,
   PerformanceMetrics,
   PerformanceTrendPoint,
@@ -120,6 +121,30 @@ export const mapBackendResults = (
       ? exam.results.find((r) => r.has_document || !!r.document_file_id)
       : undefined;
 
+    const rawResults = exam.results || [];
+    const subjectResults: SubjectResultItem[] =
+      rawResults.length > 0
+        ? rawResults.map((r) => ({
+            resultId: r.id,
+            subjectName: r.subject_name || primarySubject,
+            marksObtained: Math.round(r.marks_obtained),
+            maxMarks: Math.round(r.max_marks),
+            percentage: Math.round(r.percentage * 10) / 10,
+            grade: r.grade || null,
+            hasDocument: r.has_document ?? false,
+          }))
+        : [
+            {
+              resultId: exam.exam_id,
+              subjectName: primarySubject,
+              marksObtained: Math.round(exam.total_marks_obtained),
+              maxMarks: Math.round(exam.total_max_marks),
+              percentage: Math.round(exam.overall_percentage * 10) / 10,
+              grade: null,
+              hasDocument: false,
+            },
+          ];
+
     return {
       id: exam.exam_id,
       testName: exam.exam_name,
@@ -131,6 +156,7 @@ export const mapBackendResults = (
       documentFilename: docResult?.document_filename || null,
       resultId: docResult?.id || (hasSubjects ? exam.results[0].id : undefined),
       publishedAt: docResult?.published_at || (hasSubjects ? exam.results[0].published_at : null),
+      subjectResults,
     };
   });
 };
@@ -207,6 +233,52 @@ export const studentService = {
       '/student/me/results'
     );
     return res.data || [];
+  },
+
+  /**
+   * Returns the direct API URL for a student result document.
+   * Endpoint: GET /api/v1/student/me/results/{result_id}/document
+   */
+  getResultDocumentUrl(resultId: string): string {
+    return buildApiUrl(`/student/me/results/${resultId}/document`);
+  },
+
+  /**
+   * Downloads the result document for a given result_id using the authenticated API client.
+   * Endpoint: GET /api/v1/student/me/results/{result_id}/document
+   *
+   * Returns an openable URL:
+   *  - Web: a `blob:` object URL
+   *  - Native: a `data:<mime>;base64,...` URI
+   *
+   * The caller is responsible for revoking blob URLs after use (web only).
+   */
+  async fetchResultDocumentAsUrl(resultId: string): Promise<string> {
+    if (USE_MOCK_API) {
+      await apiClient.simulateLatency(350);
+      return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800"><rect width="100%" height="100%" fill="%23f8fafc"/><rect x="20" y="20" width="560" height="760" fill="white" stroke="%23cbd5e1" stroke-width="2" rx="8"/><text x="40" y="80" font-family="sans-serif" font-size="20" font-weight="bold" fill="%230f172a">FUNDAMICS ACADEMIC COPY</text><text x="40" y="110" font-family="sans-serif" font-size="13" fill="%2364748b">Verified Evaluated Answer Sheet</text><line x1="40" y1="130" x2="560" y2="130" stroke="%23e2e8f0" stroke-width="1.5"/><text x="40" y="175" font-family="sans-serif" font-size="15" fill="%231e293b">Evaluation Status: Official Faculty Verified</text><text x="40" y="205" font-family="sans-serif" font-size="13" fill="%23475569">Marks Recorded and Document Upload Verified.</text></svg>';
+    }
+
+    const blob = await apiClient.fetchBlob(`/student/me/results/${resultId}/document`);
+
+    // Web: create an object URL directly from the blob
+    if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+      return URL.createObjectURL(blob);
+    }
+
+    // Native (React Native): convert blob to base64 data URI via FileReader
+    return new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        if (typeof reader.result === 'string') {
+          resolve(reader.result);
+        } else {
+          reject(new Error('Failed to convert document to viewable format'));
+        }
+      };
+      reader.onerror = () => reject(new Error('Document read failed'));
+      reader.readAsDataURL(blob);
+    });
   },
 
   /**

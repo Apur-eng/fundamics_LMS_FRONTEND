@@ -152,14 +152,12 @@ React Native Components
           ↓
   Centralized ApiClient (apiClient.ts)
           ↓
-  FastAPI Backend (Future integration)
+  FastAPI Backend (Render)
           ↓
   PostgreSQL Database
 ```
 
-To switch from mock mode to the real backend in Phase 2:
-1. Update `EXPO_PUBLIC_API_BASE_URL` in `.env`.
-2. Toggle `USE_MOCK_API = false` in [src/services/api/apiClient.ts](file:///d:/fundamics/fundamics_lms_frontend/src/services/api/apiClient.ts). Zero UI components require modification.
+The frontend connects to `https://fundamics-lms-backend.onrender.com/api/v1` by default. Copy `.env.example` to `.env` and set `EXPO_PUBLIC_API_BASE_URL` to override the backend URL. Set `EXPO_PUBLIC_USE_MOCK=true` only when you want to use the offline mock fixtures; it is `false` by default.
 
 ---
 
