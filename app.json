@@ -13,9 +13,11 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.fundamics.lms"
+      "bundleIdentifier": "com.fundamics.lms",
+      "icon": "./assets/icon.png"
     },
     "android": {
+      "icon": "./assets/icon.png",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FFFFFF"
@@ -23,7 +25,14 @@
       "package": "com.fundamics.lms"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png",
+      "name": "Fundamics LMS",
+      "shortName": "Fundamics",
+      "description": "Fundamics LMS — Student & Faculty Academic Portal",
+      "themeColor": "#142B45",
+      "backgroundColor": "#FFFFFF",
+      "display": "standalone"
     },
     "plugins": [
       "expo-asset",
@@ -34,6 +43,12 @@
         "projectId": "3c923ee7-e132-4276-a9c1-fe6963483605"
       }
     },
-    "owner": "apurvsingh21s-team"
+    "owner": "apurvsingh21s-team",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/3c923ee7-e132-4276-a9c1-fe6963483605"
+    }
   }
 }

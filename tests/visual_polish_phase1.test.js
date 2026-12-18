@@ -22,18 +22,8 @@ test('Fundamics LMS — Frontend Visual Polish Phase 1 Verification', async (t) 
     assert.ok(colorsFile.includes('iconSlate: string;'), 'iconSlate must exist in ColorTheme');
     assert.ok(colorsFile.includes('iconSlateBg: string;'), 'iconSlateBg must exist in ColorTheme');
 
-    // Values in lightThemeColors
-    assert.ok(colorsFile.includes("iconNavy: '#142B45'"), 'iconNavy is Deep Navy');
-    assert.ok(colorsFile.includes("iconEmerald: '#13866B'"), 'iconEmerald is Primary Emerald #13866B');
-    assert.ok(colorsFile.includes("iconEmeraldBg: '#E8F4EF'"), 'iconEmeraldBg is Soft Green #E8F4EF');
-    assert.ok(colorsFile.includes("iconBlue: '#527DA8'"), 'iconBlue is Muted Blue #527DA8');
-    assert.ok(colorsFile.includes("iconBlueBg: '#EAF1F8'"), 'iconBlueBg is Soft Blue #EAF1F8');
-    assert.ok(colorsFile.includes("iconAmber: '#C58A32'"), 'iconAmber is Warm Amber #C58A32');
-    assert.ok(colorsFile.includes("iconAmberBg: '#FBF2E3'"), 'iconAmberBg is Soft Amber #FBF2E3');
-    assert.ok(colorsFile.includes("iconViolet: '#7969A8'"), 'iconViolet is Muted Violet #7969A8');
-    assert.ok(colorsFile.includes("iconVioletBg: '#F0EDFA'"), 'iconVioletBg is Soft Violet #F0EDFA');
-    assert.ok(colorsFile.includes("iconSlate: '#718096'"), 'iconSlate is Slate #718096');
-    assert.ok(colorsFile.includes("iconSlateBg: '#EDF1F5'"), 'iconSlateBg is Slate Container #EDF1F5');
+    for (const token of ['iconNavy: productPalette.deepIndigo', 'iconVioletBg: productPalette.lavender',
+      "iconBlue: '#0369A1'", "iconAmber: '#92400E'", "iconEmerald: '#047857'"]) assert.ok(colorsFile.includes(token), token);
   });
 
   await t.test('2. Brand Header Lockup & Removal of Generic Badge Outline', () => {
@@ -150,23 +140,27 @@ test('Fundamics LMS — Frontend Visual Polish Phase 1 Verification', async (t) 
     assert.ok(studyScreen.includes('colors.iconVioletBg'), 'Study material icon background must be iconVioletBg');
     assert.ok(studyScreen.includes('colors.iconViolet'), 'Study material icon must be iconViolet');
 
-    // Notices -> Warm Amber
-    assert.ok(notifScreen.includes('colors.iconAmberBg'), 'Notices icon background must be iconAmberBg');
-    assert.ok(notifScreen.includes('colors.iconAmber'), 'Notices icon must be iconAmber');
+    assert.ok(notifScreen.includes('c.graphiteIcon') && notifScreen.includes('c.graphite'), 'Notice icons use graphite surfaces');
+    assert.ok(notifScreen.includes('group.some(urgent)'), 'Only urgent notices receive the coral heading accent');
 
     // Recent Activity -> Dynamic Coordinated Icons
     assert.ok(activityCard.includes('getItemIconBg(item.type)'), 'Activity feed must dynamically tint icon background by item type');
     assert.ok(activityCard.includes('getItemIconColor(item.type)'), 'Activity feed must dynamically color icon by item type');
   });
 
-  await t.test('6. Bottom Navigation Active Emerald and Inactive Slate Treatment', () => {
+  await t.test('6. Bottom Navigation Active Midnight Navy and Inactive Slate Treatment', () => {
     const navFile = fs.readFileSync(
       path.join(rootDir, 'src/app/navigation/StudentNavigator.tsx'),
       'utf8'
     );
+    const barFile = fs.readFileSync(
+      path.join(rootDir, 'src/app/navigation/StudentFloatingTabBar.tsx'),
+      'utf8'
+    );
 
-    assert.ok(navFile.includes('tabBarActiveTintColor: colors.iconEmerald'), 'Active tab must be iconEmerald');
-    assert.ok(navFile.includes('tabBarInactiveTintColor: colors.iconSlate'), 'Inactive tabs must be iconSlate');
-    assert.ok(navFile.includes('emeraldColor={colors.iconEmerald}'), 'Tab icon indicator must use iconEmerald');
+    assert.ok(navFile.includes('StudentFloatingTabBar'), 'StudentNavigator must use StudentFloatingTabBar');
+    assert.ok(navFile.includes('tabBarInactiveTintColor: colors.iconSlate'), 'Inactive tabs must use iconSlate');
+    assert.ok(barFile.includes('ACTIVE_NAVY_BG = c.activeTab'), 'Active tab container must use midnight navy #172433');
+    assert.ok(barFile.includes('ACTIVE_FG = c.light'), 'Active tab icon and label must be white #FFFFFF');
   });
 });

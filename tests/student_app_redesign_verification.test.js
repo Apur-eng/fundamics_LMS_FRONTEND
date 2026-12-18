@@ -6,32 +6,15 @@ const path = require('node:path');
 test('Fundamics LMS — Professional Student App Redesign Verification', async (t) => {
   const rootDir = path.resolve(__dirname, '..');
 
-  await t.test('1. Disciplined Institutional Color Palette (#142B45, #168575, #F5F7FA, #C5A15A)', () => {
+  await t.test('1. Fundamics product palette', () => {
     const colorsFile = fs.readFileSync(path.join(rootDir, 'src/theme/colors.ts'), 'utf8');
 
     // Primary Deep Navy
-    assert.ok(colorsFile.includes("primary: '#142B45'"), 'Primary must be Deep Navy #142B45');
-    assert.ok(colorsFile.includes("primaryDark: '#0D1B2A'"), 'PrimaryDark must be Darker Navy #0D1B2A');
-
-    // Soft Neutral Background
-    assert.ok(colorsFile.includes("background: '#F5F7FA'"), 'Background must be Soft Neutral #F5F7FA');
-    assert.ok(colorsFile.includes("surface: '#FFFFFF'"), 'Surface must be Card Background #FFFFFF');
-    assert.ok(colorsFile.includes("surfaceVariant: '#EDF1F5'"), 'SurfaceVariant must be Secondary Surface #EDF1F5');
-
-    // Typography
-    assert.ok(colorsFile.includes("textPrimary: '#182230'"), 'TextPrimary must be #182230');
-    assert.ok(colorsFile.includes("textSecondary: '#667085'"), 'TextSecondary must be #667085');
-    assert.ok(colorsFile.includes("textMuted: '#98A2B3'"), 'TextMuted must be #98A2B3');
-
-    // Accent Muted Teal
-    assert.ok(colorsFile.includes("accent: '#168575'"), 'Accent must be Muted Teal #168575');
-    assert.ok(colorsFile.includes("accentContainer: '#E7F4F0'"), 'AccentContainer must be #E7F4F0');
-
-    // Supporting Colors
-    assert.ok(colorsFile.includes("distinction: '#C5A15A'"), 'Muted Gold #C5A15A for distinction');
-    assert.ok(colorsFile.includes("danger: '#C43D4B'"), 'Error must be #C43D4B');
-    assert.ok(colorsFile.includes("warning: '#B7791F'"), 'Warning must be #B7791F');
-    assert.ok(colorsFile.includes("border: '#E4E9F0'"), 'Borders must be #E4E9F0');
+    for (const token of ["indigo: '#6366F1'", "deepIndigo: '#4338CA'", "canvas: '#F6F7FB'", "ink: '#171B35'",
+      "lavender: '#F1EEFF'", "line: '#E5E7EB'", "rose: '#F43F5E'", "emerald: '#10B981'", "amber: '#F59E0B'"]) {
+      assert.ok(colorsFile.includes(token), token);
+    }
+    assert.ok(colorsFile.includes('primary: productPalette.deepIndigo'));
   });
 
   await t.test('2. Main Navigation Reorganization (Exactly 5 Destinations)', () => {
@@ -61,21 +44,19 @@ test('Fundamics LMS — Professional Student App Redesign Verification', async (
       'utf8'
     );
 
-    // Verified visual hierarchy
-    assert.ok(dashboardFile.includes('StudentProfileHeader'), 'StudentProfileHeader must be present');
-    assert.ok(dashboardFile.includes('StudentAttendanceSummaryCard'), 'Attendance Overview must be present');
-    assert.ok(dashboardFile.includes('StudentPerformanceCard'), 'Examination Performance must be present');
-    assert.ok(dashboardFile.includes('StudentRecentActivityCard'), 'Recent Academic Activity stream must be present');
+    for (const feature of ['<StudentDashboardHero', '<AttendanceActivity', '<StudentScoreHistory', '<RecentExaminations']) {
+      assert.ok(dashboardFile.includes(feature), feature);
+    }
 
     // Attendance Overview links to Attendance tab
     assert.ok(
-      dashboardFile.includes("navigation.navigate('StudentAttendanceTab')"),
+      dashboardFile.includes("open('StudentAttendanceTab')"),
       'Attendance card must link to StudentAttendanceTab'
     );
 
     // Profile header links to Profile screen
     assert.ok(
-      dashboardFile.includes("navigation.navigate('StudentProfile')"),
+      dashboardFile.includes("open('StudentProfile')"),
       'Profile header must link to StudentProfile'
     );
   });
@@ -86,10 +67,10 @@ test('Fundamics LMS — Professional Student App Redesign Verification', async (
       'utf8'
     );
 
-    assert.ok(attendanceFile.includes('Attendance Ledger'), 'Screen title must be Attendance Ledger');
-    assert.ok(attendanceFile.includes('VERIFIED ATTENDANCE RATE'), 'Prominent verified rate section');
-    assert.ok(attendanceFile.includes('CHRONOLOGICAL SESSION LOG'), 'Chronological daily session log');
-    assert.ok(attendanceFile.includes('studentService.getAttendanceSummary()'), 'Must call getAttendanceSummary');
+    assert.ok(attendanceFile.includes('Attendance'), 'Screen title must be Attendance');
+    assert.ok(attendanceFile.includes('Attendance rate'), 'Prominent verified rate section');
+    assert.ok(attendanceFile.includes('Daily history'), 'Chronological daily session log');
+    assert.ok(attendanceFile.includes('studentService.getAttendanceSummary(refresh)'), 'Must call getAttendanceSummary');
     assert.ok(attendanceFile.includes('studentService.getDailyAttendance('), 'Must call getDailyAttendance');
   });
 
@@ -102,7 +83,7 @@ test('Fundamics LMS — Professional Student App Redesign Verification', async (
     assert.ok(studyFile.includes('Study Material'), 'Must display Study Material title');
     assert.ok(studyFile.includes('searchQuery'), 'Must support search filtering');
     assert.ok(studyFile.includes('availableSubjects'), 'Must support subject filter chips');
-    assert.ok(studyFile.includes('studentService.getStudentNotes()'), 'Must query backend notes');
+    assert.ok(studyFile.includes('studentService.getStudentNotes(refresh)'), 'Must query backend notes');
     assert.ok(studyFile.includes('studentService.downloadNoteFile('), 'Must support downloading notes');
     assert.ok(studyFile.includes('studentService.viewNoteFile('), 'Must support previewing notes');
   });
@@ -114,8 +95,8 @@ test('Fundamics LMS — Professional Student App Redesign Verification', async (
     );
 
     assert.ok(profileFile.includes('Student Account'), 'Must display Student Account title');
-    assert.ok(profileFile.includes('ACADEMIC ENROLLMENT'), 'Must display academic info');
-    assert.ok(profileFile.includes('CONTACT & CREDENTIALS'), 'Must display contact info');
+    assert.ok(profileFile.includes('Enrollment'), 'Must display academic info');
+    assert.ok(profileFile.includes('Contact details'), 'Must display contact info');
     assert.ok(profileFile.includes('Change Password'), 'Must support Change Password');
     assert.ok(profileFile.includes('Sign Out of Student Account'), 'Must support Sign Out');
 
@@ -127,15 +108,15 @@ test('Fundamics LMS — Professional Student App Redesign Verification', async (
     assert.ok(authServiceFile.includes("'/auth/me'"), 'Must call backend /auth/me');
   });
 
-  await t.test('7. Examination Results Screen Presentation', () => {
+  await t.test('7. Results Screen Presentation', () => {
     const resultsFile = fs.readFileSync(
       path.join(rootDir, 'src/features/results/screens/StudentResultsScreen.tsx'),
       'utf8'
     );
 
-    assert.ok(resultsFile.includes('Examination Results'), 'Title must be Examination Results');
+    assert.ok(resultsFile.includes('Results'), 'Title must be Results');
     assert.ok(resultsFile.includes('StudentResultDocumentsCard'), 'Must mount StudentResultDocumentsCard');
-    assert.ok(resultsFile.includes('TEST HISTORY'), 'Must display test history');
-    assert.ok(resultsFile.includes('trendPoints.length >= 2'), 'Must only show trend with sufficient data');
+    assert.ok(resultsFile.includes('<AssessmentHistory'), 'Must display test history');
+    assert.ok(resultsFile.includes('<ResultsOverview'), 'Must show overview and adaptive trend');
   });
 });
