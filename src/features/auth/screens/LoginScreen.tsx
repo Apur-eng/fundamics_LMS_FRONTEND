@@ -326,20 +326,21 @@ const [identifier, setIdentifier] = useState('');
             iconPosition="right"
           />
 
-          {/* TEMP_TEST_SKIP_LOGIN: Temporary test-only bypass button — remove this block later */}
-          <TouchableOpacity
-            onPress={skipLoginForTest}
-            disabled={isLoading}
-            activeOpacity={0.7}
-            style={styles.skipLoginButton}
-            accessibilityRole="button"
-            accessibilityLabel="Skip Login for Testing"
-          >
-            <Ionicons name="flask-outline" size={14} color={colors.textSecondary} />
-            <Text variant="caption" color="secondary" weight="600" style={{ marginLeft: 6 }}>
-              Skip Login (Test Mode)
-            </Text>
-          </TouchableOpacity>
+          {__DEV__ && (
+            <TouchableOpacity
+              onPress={skipLoginForTest}
+              disabled={isLoading}
+              activeOpacity={0.7}
+              style={styles.skipLoginButton}
+              accessibilityRole="button"
+              accessibilityLabel="Skip Login for Testing"
+            >
+              <Ionicons name="flask-outline" size={14} color={colors.textSecondary} />
+              <Text variant="caption" color="secondary" weight="600" style={{ marginLeft: 6 }}>
+                Skip Login (Test Mode)
+              </Text>
+            </TouchableOpacity>
+          )}
         </Card>
 
         {/* New Student Registration Banner */}

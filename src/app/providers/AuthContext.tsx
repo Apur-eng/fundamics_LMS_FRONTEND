@@ -145,6 +145,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   // TEMP_TEST_SKIP_LOGIN: Temporary Student session bypass for UI testing — safe to delete later
   const skipLoginForTest = async () => {
+    if (!__DEV__) return;
     const testUser: User = { ...MOCK_STUDENT_USER };
     apiClient.setToken(TEST_SKIP_LOGIN_TOKEN);
     await storageService.setAuthToken(TEST_SKIP_LOGIN_TOKEN);

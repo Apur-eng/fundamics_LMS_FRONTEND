@@ -49,6 +49,10 @@ export const authService = {
   async getStoredSession(): Promise<{ token: string; user: User } | null> {
     const token = await storageService.getAuthToken();
     const user = await storageService.getUserSession();
+    if (!__DEV__ && token === TEST_SKIP_LOGIN_TOKEN) {
+      await storageService.clearAuth();
+      return null;
+    }
     if (token && user) {
       apiClient.setToken(token);
       return { token, user };

@@ -127,8 +127,8 @@ export interface BackendSubjectResult {
   exam_id: string;
   exam_name: string | null;
   student_id: string;
-  student_name: string | null;
-  student_code: string | null;
+  student_name?: string | null;
+  student_code?: string | null;
   subject_id: string;
   subject_name: string | null;
   marks_obtained: number;
