@@ -53,7 +53,7 @@ export const ListItem: React.FC<ListItemProps> = ({
 
       <View style={styles.centerSlot}>
         <View style={styles.titleRow}>
-          <Text variant="body" color="primary" weight="600" numberOfLines={1} style={{ flex: 1 }}>
+          <Text variant="body" color="primary" weight="600" style={{ flex: 1 }}>
             {title}
           </Text>
           {badgeLabel && (

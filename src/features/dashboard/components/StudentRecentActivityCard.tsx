@@ -1,6 +1,7 @@
+import { shadows as surfaceElevation } from '../../../theme/shadows';
 import React from 'react';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../../../theme';
 import { Text } from '../../../components/common/Text';
 import { RecentResultItem, NoticeItem, StudentDashboardData } from '../../../types/dashboard';
@@ -225,11 +226,7 @@ export const StudentRecentActivityCard: React.FC<StudentRecentActivityCardProps>
 const styles = StyleSheet.create({
   card: {
     borderWidth: 1,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 3,
-    elevation: 1,
+    ...surfaceElevation.sm,
   },
   headerRow: {
     flexDirection: 'row',

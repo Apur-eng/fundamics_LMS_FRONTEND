@@ -9,13 +9,7 @@ export interface ShadowStyle {
 }
 
 export const shadows: Record<'none' | 'sm' | 'md' | 'lg', ViewStyle> = {
-  none: {
-    shadowColor: 'transparent',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0,
-    shadowRadius: 0,
-    elevation: 0,
-  },
+  none: {},
   sm: {
     ...Platform.select({
       ios: {
@@ -27,6 +21,7 @@ export const shadows: Record<'none' | 'sm' | 'md' | 'lg', ViewStyle> = {
       android: {
         elevation: 1,
       },
+      web: { boxShadow: '0 1px 3px rgba(17,24,39,0.06)' },
       default: {},
     }),
   },
@@ -41,6 +36,7 @@ export const shadows: Record<'none' | 'sm' | 'md' | 'lg', ViewStyle> = {
       android: {
         elevation: 2,
       },
+      web: { boxShadow: '0 3px 8px rgba(17,24,39,0.08)' },
       default: {},
     }),
   },
@@ -55,6 +51,7 @@ export const shadows: Record<'none' | 'sm' | 'md' | 'lg', ViewStyle> = {
       android: {
         elevation: 4,
       },
+      web: { boxShadow: '0 8px 24px rgba(17,24,39,0.12)' },
       default: {},
     }),
   },

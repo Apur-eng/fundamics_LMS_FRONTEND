@@ -1,3 +1,5 @@
+import { shadows as surfaceElevation } from '../../../theme/shadows';
+import { layout } from '../../../components/common/WorkspaceLayout';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   View,
@@ -7,6 +9,7 @@ import {
   TouchableOpacity,
   TextInput,
   ActivityIndicator,
+  useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -24,6 +27,7 @@ export interface StudentStudyMaterialScreenProps {
 
 export const StudentStudyMaterialScreen: React.FC<StudentStudyMaterialScreenProps> = ({ onBack }) => {
   const { colors, spacing, borderRadius } = useTheme();
+  const wide = useWindowDimensions().width >= 1050;
   const insets = useSafeAreaInsets();
 
   const [notes, setNotes] = useState<BackendNoteResponse[]>([]);
@@ -39,10 +43,10 @@ export const StudentStudyMaterialScreen: React.FC<StudentStudyMaterialScreenProp
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [feedbackMessage, setFeedbackMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
-  const fetchNotes = useCallback(async () => {
+  const fetchNotes = useCallback(async (refresh = false) => {
     try {
       setError(null);
-      const res = await studentService.getStudentNotes();
+      const res = await studentService.getStudentNotes(refresh);
       setNotes(res || []);
     } catch (err: any) {
       setError(err?.message || 'Unable to load study materials');
@@ -58,7 +62,7 @@ export const StudentStudyMaterialScreen: React.FC<StudentStudyMaterialScreenProp
 
   const onRefresh = () => {
     setRefreshing(true);
-    fetchNotes();
+    fetchNotes(true);
   };
 
   // Extract distinct subjects from real backend notes
@@ -161,17 +165,18 @@ export const StudentStudyMaterialScreen: React.FC<StudentStudyMaterialScreenProp
   if (error && notes.length === 0) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.background, justifyContent: 'center' }}>
-        <ErrorState message={error} onRetry={fetchNotes} />
+        <ErrorState message={error} onRetry={() => fetchNotes(true)} />
       </View>
     );
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
+    <View style={[layout.reader, { flex: 1, backgroundColor: colors.background, flexDirection: wide ? 'row' : 'column' }]}>
       {/* 1. SCREEN HEADER */}
       <View
         style={[
           styles.headerSection,
+          wide && { width: 276 },
           {
             backgroundColor: colors.surface,
             borderBottomColor: colors.border,
@@ -194,7 +199,7 @@ export const StudentStudyMaterialScreen: React.FC<StudentStudyMaterialScreenProp
           )}
           <View style={{ flex: 1 }}>
             <Text variant="caption" color="secondary" weight="700" style={{ letterSpacing: 0.8 }}>
-              ACADEMIC REPOSITORY
+              Resources
             </Text>
             <Text variant="h2" color="primary" weight="700" style={styles.titleText}>
               Study Material
@@ -220,7 +225,8 @@ export const StudentStudyMaterialScreen: React.FC<StudentStudyMaterialScreenProp
           <TextInput
             value={searchQuery}
             onChangeText={setSearchQuery}
-            placeholder="Search by chapter, topic or title..."
+            accessibilityLabel="Search study materials"
+            placeholder="Search materials"
             placeholderTextColor={colors.textMuted}
             style={[styles.searchInput, { color: colors.textPrimary }]}
             clearButtonMode="while-editing"
@@ -274,6 +280,7 @@ export const StudentStudyMaterialScreen: React.FC<StudentStudyMaterialScreenProp
         )}
       </View>
 
+      <View style={{ flex: 1, minWidth: 0 }}>
       {/* 2. NOTIFICATION / FEEDBACK BANNER */}
       {feedbackMessage && (
         <View
@@ -323,6 +330,7 @@ export const StudentStudyMaterialScreen: React.FC<StudentStudyMaterialScreenProp
           />
         }
       >
+        <Text variant="h3" style={{ marginBottom: spacing.md }}>Latest materials ? {filteredNotes.length}</Text>
         {filteredNotes.length === 0 ? (
           <View style={{ paddingTop: 40 }}>
             <EmptyState
@@ -336,7 +344,7 @@ export const StudentStudyMaterialScreen: React.FC<StudentStudyMaterialScreenProp
             />
           </View>
         ) : (
-          filteredNotes.map((note) => {
+          [...filteredNotes].sort((a, b) => b.created_at.localeCompare(a.created_at)).map((note) => {
             const isDownloading = downloadingId === note.id;
             const sizeStr = formatFileSize(note.file_size_bytes);
             const uploadDate = formatUploadDate(note.created_at);
@@ -437,6 +445,7 @@ export const StudentStudyMaterialScreen: React.FC<StudentStudyMaterialScreenProp
           })
         )}
       </ScrollView>
+      </View>
     </View>
   );
 };
@@ -495,14 +504,11 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   materialCard: {
+    paddingHorizontal: 4,
     borderWidth: 1,
     marginBottom: 12,
     overflow: 'hidden',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.03,
-    shadowRadius: 2,
-    elevation: 1,
+    ...surfaceElevation.sm,
   },
   cardHeader: {
     flexDirection: 'row',
@@ -562,6 +568,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
   },
   cardActionBtn: {
+    minHeight: 44,
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',

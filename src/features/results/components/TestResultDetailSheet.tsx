@@ -30,8 +30,9 @@ export const TestResultDetailSheet: React.FC<TestResultDetailSheetProps> = ({
 
   if (!result) return null;
 
-  const percentage = Math.round((result.score / result.maxScore) * 100);
-  const isDistinction = percentage >= 90;
+  const hasMarks = Number.isFinite(result.score) && result.score >= 0 && Number.isFinite(result.maxScore) && result.maxScore > 0;
+  const percentage = hasMarks ? Math.round((result.score / result.maxScore) * 100) : null;
+  const isDistinction = percentage !== null && percentage >= 90;
 
   // Format date
   const dateObj = new Date(result.date);
@@ -78,7 +79,7 @@ export const TestResultDetailSheet: React.FC<TestResultDetailSheetProps> = ({
   };
 
   return (
-    <ModalSheet visible={visible} onClose={onClose} title="TEST RESULT">
+    <ModalSheet visible={visible} onClose={onClose} title="Assessment details">
       <ScrollView bounces={false} contentContainerStyle={styles.content}>
         {/* Test Name & Date */}
         <View style={styles.headerBlock}>
@@ -86,7 +87,7 @@ export const TestResultDetailSheet: React.FC<TestResultDetailSheetProps> = ({
             {result.testName}
           </Text>
           <Text variant="bodySmall" color="secondary" style={{ marginTop: 4 }}>
-            Evaluated on {dateFormatted}
+            {dateFormatted ? 'Evaluated on ' + dateFormatted : 'Assessment date unavailable'}
           </Text>
           {result.subject && (
             <Text variant="caption" color="muted" style={{ marginTop: 2 }}>
@@ -108,24 +109,22 @@ export const TestResultDetailSheet: React.FC<TestResultDetailSheetProps> = ({
           ]}
         >
           <Text variant="caption" color="secondary" weight="700" style={{ letterSpacing: 0.8 }}>
-            FINAL EVALUATION
+            Final score
           </Text>
 
           <View style={styles.scoreRow}>
             <Text variant="hero" color="primary" weight="700" style={{ fontSize: 36, lineHeight: 42 }}>
-              {result.score}
+              {hasMarks ? result.score : '—'}
             </Text>
             <Text variant="h3" color="muted" weight="600" style={{ marginLeft: 6, marginBottom: 4 }}>
-              / {result.maxScore}
+              / {Number.isFinite(result.maxScore) && result.maxScore > 0 ? result.maxScore : '—'}
             </Text>
           </View>
 
           <View style={styles.badgeRow}>
-            <Badge
-              label={`${percentage}% Score`}
-              variant={isDistinction ? 'distinction' : 'accent'}
-              size="md"
-            />
+            <Text weight="600">
+              {percentage === null ? 'Percentage unavailable' : percentage + '% score'}
+            </Text>
             {isDistinction && (
               <Badge
                 label="Distinction"
@@ -137,6 +136,12 @@ export const TestResultDetailSheet: React.FC<TestResultDetailSheetProps> = ({
           </View>
         </View>
 
+        {!!result.subjectMarks?.length && <View style={{ gap: spacing.sm, marginBottom: spacing.lg }}>
+          <Text variant="h3">Subject results</Text>
+          {result.subjectMarks.map(row => <View key={row.id} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border }}>
+            <Text style={{ flex: 1 }}>{row.name}</Text><Text weight="600">{row.score} / {row.possible}</Text>
+          </View>)}
+        </View>}
         {/* Attached Scorecard Document Box (if present) */}
         {result.hasDocument && result.resultId && (
           <View
@@ -231,26 +236,6 @@ export const TestResultDetailSheet: React.FC<TestResultDetailSheetProps> = ({
           </View>
         )}
 
-        {/* Academic Programme Metadata */}
-        <View style={[styles.metaContainer, { borderTopColor: colors.borderLight, paddingTop: spacing.md }]}>
-          <View style={styles.metaRow}>
-            <Text variant="caption" color="muted">
-              Examination Standard:
-            </Text>
-            <Text variant="caption" color="primary" weight="600">
-              Fundemics Board Simulation Series
-            </Text>
-          </View>
-
-          <View style={[styles.metaRow, { marginTop: 6 }]}>
-            <Text variant="caption" color="muted">
-              Verification Status:
-            </Text>
-            <Text variant="caption" color="success" weight="600">
-              Official Faculty Verified
-            </Text>
-          </View>
-        </View>
       </ScrollView>
     </ModalSheet>
   );

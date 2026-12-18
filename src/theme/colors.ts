@@ -176,17 +176,38 @@ export interface ColorTheme {
   iconSlateBg: string;
 }
 
+export const studentPalette = {
+  evergreen: '#105544', mint: '#C3EDDC', paper: '#F7F8F5', charcoal: '#192C27',
+  muted: '#52655D', rule: '#D9E2DB', pale: '#E8F3ED', gold: '#906A29',
+} as const;
+
+export const productPalette = {
+  indigo: '#6366F1',
+  deepIndigo: '#4338CA',
+  violet: '#A78BFA',
+  lavender: '#F1EEFF',
+  canvas: '#F6F7FB',
+  surface: '#FFFFFF',
+  ink: '#171B35',
+  muted: '#64748B',
+  line: '#E5E7EB',
+  emerald: '#10B981',
+  amber: '#F59E0B',
+  rose: '#F43F5E',
+  blue: '#38BDF8',
+} as const;
+
 export const lightThemeColors: ColorTheme = {
   // Primary — Deep Navy
-  primary: '#142B45',                        // Main brand color
-  primaryLight: '#223F61',                   // Slightly lifted navy
-  primaryDark: '#0D1B2A',                    // Darker navy
-  primaryContainer: '#EDF1F5',               // Secondary surface
-  onPrimary: '#FFFFFF',
+  primary: productPalette.deepIndigo,
+  primaryLight: productPalette.indigo,
+  primaryDark: productPalette.deepIndigo,
+  primaryContainer: productPalette.lavender,
+  onPrimary: productPalette.surface,
 
   // Accent — Muted Teal
-  accent: '#168575',                         // Primary accent
-  accentLight: '#1E9A88',
+  accent: '#047857',
+  accentLight: productPalette.emerald,
   accentDark: '#0F6357',
   accentContainer: '#E7F4F0',               // Light accent surface
   onAccent: '#FFFFFF',
@@ -197,93 +218,93 @@ export const lightThemeColors: ColorTheme = {
   onDistinction: '#7A5F26',
 
   // Background — Soft Neutral
-  background: '#F5F7FA',                     // Main background
-  surface: '#FFFFFF',                        // Card background
-  surfaceElevated: '#FFFFFF',
-  surfaceVariant: '#EDF1F5',                 // Secondary surface
+  background: productPalette.canvas,
+  surface: productPalette.surface,
+  surfaceElevated: productPalette.surface,
+  surfaceVariant: productPalette.lavender,
 
   // Structural borders
-  border: '#E4E9F0',                         // Borders
-  borderLight: '#EDF1F5',
-  borderFocus: '#142B45',
+  border: productPalette.line,
+  borderLight: productPalette.line,
+  borderFocus: productPalette.indigo,
 
   // Typography
-  textPrimary: '#182230',                    // Primary text
-  textSecondary: '#667085',                  // Secondary text
-  textMuted: '#98A2B3',                      // Muted text
+  textPrimary: productPalette.ink,
+  textSecondary: productPalette.muted,
+  textMuted: productPalette.muted,
   textInverse: '#FFFFFF',
   textInverseMuted: '#CBD5E1',
 
   // Semantics & Status Conditions
-  success: '#168575',                        // Positive indicator (muted teal)
+  success: productPalette.emerald,
   successContainer: '#E7F4F0',               // Light teal surface
   onSuccess: '#0F6357',
 
-  warning: '#B7791F',                        // Warning (genuine warning only)
+  warning: productPalette.amber,
   warningContainer: 'rgba(183, 121, 31, 0.08)',
   onWarning: '#7B4F10',
 
-  danger: '#C43D4B',                         // Error (genuine error / absence only)
+  danger: productPalette.rose,
   dangerContainer: 'rgba(196, 61, 75, 0.08)',
   onDanger: '#8C222D',
 
-  info: '#142B45',                           // Deep navy info
+  info: productPalette.blue,
   infoContainer: '#EDF1F5',
   onInfo: '#142B45',
 
   overlay: 'rgba(13, 27, 42, 0.45)',
 
   // Official Brand Tokens
-  navy: '#142B45',
-  navyDeep: '#0D1B2A',
-  brandBlue: '#142B45',
+  navy: productPalette.deepIndigo,
+  navyDeep: '#28236B',
+  brandBlue: productPalette.deepIndigo,
   brandGreen: '#168575',
-  warmGold: '#C5A15A',
+  warmGold: productPalette.amber,
   teal: '#168575',
   tealContainer: '#E7F4F0',
 
   // Restrained Feature Accent Tokens (disciplined: no competing rainbow colors)
-  primaryBlue: '#142B45',
+  primaryBlue: productPalette.deepIndigo,
   emerald: '#168575',
   emeraldContainer: '#E7F4F0',
-  violet: '#142B45',
-  violetContainer: '#EDF1F5',
+  violet: productPalette.deepIndigo,
+  violetContainer: productPalette.lavender,
   skyBlue: '#168575',
   skyBlueContainer: '#E7F4F0',
   amber: '#B7791F',
   amberContainer: 'rgba(183, 121, 31, 0.08)',
   coral: '#C43D4B',
   coralContainer: 'rgba(196, 61, 75, 0.08)',
-  navyContainer: 'rgba(20, 43, 69, 0.08)',
+  navyContainer: productPalette.lavender,
   surfaceMint: '#E7F4F0',
   surfaceAmber: 'rgba(197, 161, 90, 0.12)',
 
-  academicGold: '#C5A15A',
+  academicGold: productPalette.amber,
   academicGoldContainer: 'rgba(197, 161, 90, 0.12)',
-  navyPrimary: '#142B45',
-  navyElevated: '#223F61',
-  divider: '#E4E9F0',
+  navyPrimary: productPalette.deepIndigo,
+  navyElevated: '#37308C',
+  divider: productPalette.line,
 
   // Professional Academic Icon Palette Tokens
-  iconNavy: '#142B45',
-  iconEmerald: '#13866B',
+  iconNavy: productPalette.deepIndigo,
+  iconEmerald: '#047857',
   iconEmeraldBg: '#E8F4EF',
-  iconBlue: '#527DA8',
+  iconBlue: '#0369A1',
   iconBlueBg: '#EAF1F8',
-  iconAmber: '#C58A32',
+  iconAmber: '#92400E',
   iconAmberBg: '#FBF2E3',
-  iconViolet: '#7969A8',
-  iconVioletBg: '#F0EDFA',
-  iconSlate: '#718096',
+  iconViolet: productPalette.deepIndigo,
+  iconVioletBg: productPalette.lavender,
+  iconSlate: productPalette.muted,
   iconSlateBg: '#EDF1F5',
 };
 
 export const darkThemeColors: ColorTheme = {
   // Primary Navy & Indigo institutional base
-  primary: '#38C995', // Emerald indicator for active elements
-  primaryLight: '#4FE0AC',
+  primary: '#A5B4FC',
+  primaryLight: '#C7D2FE',
   primaryDark: '#101D38',
-  primaryContainer: '#141F32',
+  primaryContainer: '#25244C',
   onPrimary: '#0B1220',
 
   // Emerald accents - Academic rigor, growth, verified status
@@ -307,7 +328,7 @@ export const darkThemeColors: ColorTheme = {
   // Structural lines & dividers
   border: '#29354A', // Divider
   borderLight: 'rgba(41, 53, 74, 0.65)',
-  borderFocus: '#38C995',
+  borderFocus: '#A5B4FC',
 
   // Typography
   textPrimary: '#F5F7FB', // Primary text
@@ -336,8 +357,8 @@ export const darkThemeColors: ColorTheme = {
   overlay: 'rgba(11, 18, 32, 0.8)',
 
   // Official Brand Tokens (dark theme)
-  navy: '#142B45',
-  navyDeep: '#0D1B2A',
+  navy: '#A5B4FC',
+  navyDeep: '#28236B',
   brandBlue: '#142B45',
   brandGreen: '#168575',
   warmGold: '#C5A15A',
@@ -374,7 +395,7 @@ export const darkThemeColors: ColorTheme = {
   iconBlueBg: 'rgba(82, 125, 168, 0.16)',
   iconAmber: '#E0A348',
   iconAmberBg: 'rgba(197, 138, 50, 0.16)',
-  iconViolet: '#9B8DC9',
+  iconViolet: '#C4B5FD',
   iconVioletBg: 'rgba(121, 105, 168, 0.16)',
   iconSlate: '#94A3B8',
   iconSlateBg: 'rgba(113, 128, 150, 0.16)',

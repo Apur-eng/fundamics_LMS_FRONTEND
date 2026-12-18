@@ -1,3 +1,4 @@
+import { layout } from '../../../components/common/WorkspaceLayout';
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -181,7 +182,7 @@ export const ApplicationStatusScreen: React.FC = () => {
       style={{ flex: 1, backgroundColor: colors.background }}
     >
       <ScrollView
-        contentContainerStyle={[
+        contentContainerStyle={[layout.form,
           styles.scrollContent,
           { paddingHorizontal: spacing.screenPadding, paddingBottom: spacing.massive },
         ]}
@@ -214,10 +215,10 @@ export const ApplicationStatusScreen: React.FC = () => {
         {/* Credentials Form Card */}
         <Card elevation="sm" padding="lg" style={{ marginBottom: spacing.lg }}>
           <Text variant="subtitle" color="primary" weight="700" style={{ marginBottom: spacing.xs }}>
-            Verify Applicant Identity
+            Look up your application
           </Text>
           <Text variant="bodySmall" color="secondary" style={{ marginBottom: spacing.md }}>
-            Enter your registration email and password to securely inspect the institutional approval status.
+            Use the email and password from your application.
           </Text>
 
           <Input

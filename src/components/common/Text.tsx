@@ -3,10 +3,11 @@ import {
   Text as RNText,
   TextProps as RNTextProps,
   TextStyle,
+  StyleSheet,
   StyleProp,
 } from 'react-native';
 import { useTheme } from '../../theme';
-import { TypographyVariant } from '../../theme/typography';
+import { fontFamilies, TypographyVariant } from '../../theme/typography';
 
 export type TextColor =
   | 'primary'
@@ -90,13 +91,13 @@ export const Text: React.FC<TextProps> = ({
       case 'distinction':
         return colors.distinction;
       case 'danger':
-        return colors.danger;
+        return colors.onDanger;
       case 'warning':
-        return colors.warning;
+        return colors.onWarning;
       case 'success':
-        return colors.success;
+        return colors.onSuccess;
       case 'info':
-        return colors.info;
+        return colors.onInfo;
       default:
         return colors.textPrimary;
     }
@@ -109,8 +110,10 @@ export const Text: React.FC<TextProps> = ({
     ...(weight ? { fontWeight: weight } : {}),
   };
 
+  const numericWeight = Number(StyleSheet.flatten(style)?.fontWeight ?? textStyle.fontWeight);
+  const fontFamily = numericWeight >= 700 ? fontFamilies.bold : numericWeight >= 500 ? fontFamilies.medium : fontFamilies.regular;
   return (
-    <RNText style={[textStyle, style]} {...rest}>
+    <RNText style={[textStyle, style, { fontFamily, fontWeight: 'normal' }]} {...rest}>
       {children}
     </RNText>
   );

@@ -1,6 +1,7 @@
+import { useReducedMotion } from '../../theme/useReducedMotion';
 import React, { createContext, useContext, useState, useCallback, ReactNode, useRef } from 'react';
 import {
-  Animated,
+  Platform, Animated,
   StyleSheet,
   TouchableOpacity,
   View,
@@ -35,11 +36,14 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const translateY = useRef(new Animated.Value(-100)).current;
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
+  const reducedMotion = useReducedMotion();
+  const reducedRef = useRef(reducedMotion);
+  reducedRef.current = reducedMotion;
   const hideToast = useCallback(() => {
     Animated.timing(translateY, {
       toValue: -120,
-      duration: 250,
-      useNativeDriver: true,
+      duration: reducedRef.current ? 0 : 250,
+      useNativeDriver: Platform.OS !== 'web',
     }).start(() => {
       setToast(null);
     });
@@ -62,9 +66,10 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
       setToast({ ...opts, type });
 
-      Animated.spring(translateY, {
+      if (reducedRef.current) translateY.setValue(0);
+      else Animated.spring(translateY, {
         toValue: 0,
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== 'web',
         bounciness: 4,
         speed: 12,
       }).start();

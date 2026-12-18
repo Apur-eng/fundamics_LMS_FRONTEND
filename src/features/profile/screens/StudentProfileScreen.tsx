@@ -1,3 +1,5 @@
+import { shadows as surfaceElevation } from '../../../theme/shadows';
+import { WorkspaceColumns, layout } from '../../../components/common/WorkspaceLayout';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
@@ -60,13 +62,13 @@ export const StudentProfileScreen: React.FC<StudentProfileScreenProps> = ({ onBa
   }, [fetchProfile]);
 
   const studentName = profileData?.name || user?.name || 'Enrolled Student';
-  const studentEmail = profileData?.email || user?.email || 'student@fundamics.in';
+  const studentEmail = profileData?.email || user?.email || 'Unavailable';
   const studentPhone = profileData?.phone || user?.phone || null;
   const studentCode = profileData?.student_code || user?.admissionNo || null;
-  const accountStatus = profileData?.status || 'ACTIVE';
+  const accountStatus = profileData?.status || 'Unavailable';
 
   const classOrDept = user?.classOrDept || null;
-  const branchName = user?.branchName || 'Triveni Nagar (Flagship Campus)';
+  const branchName = user?.branchName || 'Unavailable';
 
   const handleLogout = () => {
     if (Platform.OS === 'web') {
@@ -157,7 +159,7 @@ export const StudentProfileScreen: React.FC<StudentProfileScreenProps> = ({ onBa
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={[
-          styles.scrollContent,
+          layout.reader, styles.scrollContent,
           { paddingHorizontal: spacing.screenPadding, paddingBottom: Math.max(insets.bottom, 24) + 40 },
         ]}
         showsVerticalScrollIndicator={false}
@@ -230,10 +232,11 @@ export const StudentProfileScreen: React.FC<StudentProfileScreenProps> = ({ onBa
           </View>
         </View>
 
-        {/* 3. ACADEMIC ENROLLMENT SECTION (Supports wrapping without clipping) */}
+        <WorkspaceColumns main={<>
+{/* 3. Enrollment SECTION (Supports wrapping without clipping) */}
         <View style={styles.sectionHeaderWrap}>
           <Text variant="caption" color="secondary" weight="700" style={styles.sectionTitle}>
-            ACADEMIC ENROLLMENT
+            Enrollment
           </Text>
         </View>
 
@@ -256,7 +259,7 @@ export const StudentProfileScreen: React.FC<StudentProfileScreenProps> = ({ onBa
               </Text>
             </View>
             <Text variant="body" color={classOrDept ? 'primary' : 'muted'} weight="600" style={styles.infoValueText}>
-              {classOrDept || 'General Academic Enrollee'}
+              {classOrDept || 'Unavailable'}
             </Text>
           </View>
 
@@ -278,7 +281,7 @@ export const StudentProfileScreen: React.FC<StudentProfileScreenProps> = ({ onBa
             <View style={styles.infoLabelRow}>
               <Ionicons name="ribbon-outline" size={15} color={colors.textSecondary} style={styles.infoIcon} />
               <Text variant="caption" color="secondary" weight="600">
-                Curriculum Board
+                Supported boards
               </Text>
             </View>
             <Text variant="body" color="primary" weight="600" style={styles.infoValueText}>
@@ -286,11 +289,11 @@ export const StudentProfileScreen: React.FC<StudentProfileScreenProps> = ({ onBa
             </Text>
           </View>
         </View>
-
-        {/* 4. CONTACT & CREDENTIALS SECTION */}
+</>} aside={<>
+{/* 4. Contact details SECTION */}
         <View style={styles.sectionHeaderWrap}>
           <Text variant="caption" color="secondary" weight="700" style={styles.sectionTitle}>
-            CONTACT & CREDENTIALS
+            Contact details
           </Text>
         </View>
 
@@ -331,10 +334,10 @@ export const StudentProfileScreen: React.FC<StudentProfileScreenProps> = ({ onBa
           </View>
         </View>
 
-        {/* 5. ACCOUNT SETTINGS & ACTIONS */}
+        {/* 5. Account settings & ACTIONS */}
         <View style={styles.sectionHeaderWrap}>
           <Text variant="caption" color="secondary" weight="700" style={styles.sectionTitle}>
-            ACCOUNT SETTINGS
+            Account settings
           </Text>
         </View>
 
@@ -392,7 +395,7 @@ export const StudentProfileScreen: React.FC<StudentProfileScreenProps> = ({ onBa
             </Text>
           </View>
         </View>
-
+</>} />
         {/* 6. LOGOUT BUTTON (Distinguished from ordinary actions) */}
         <TouchableOpacity
           onPress={handleLogout}
@@ -605,11 +608,7 @@ const styles = StyleSheet.create({
   },
   heroCard: {
     borderWidth: 1,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 3,
-    elevation: 1,
+    ...surfaceElevation.sm,
   },
   heroTop: {
     flexDirection: 'row',

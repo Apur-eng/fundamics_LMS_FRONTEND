@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useMemo, ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
+import { dashboardColors as d } from './studentDashboard';
 import { ColorTheme, lightThemeColors, darkThemeColors } from './colors';
 import { typography, Typography } from './typography';
 import { spacing, Spacing } from './spacing';
@@ -82,3 +83,14 @@ export const useThemeController = (): ThemeContextType => {
   }
   return context;
 };
+
+/** Scope the approved academic surfaces to student home and its sheets. */
+export function StudentHomeTheme({ children }: { children: ReactNode }) {
+  const parent = useThemeController();
+  const colors = { ...lightThemeColors, primary: d.hero, primaryContainer: d.neutral,
+    surface: d.light, surfaceVariant: d.notice, background: d.canvas, textPrimary: d.ink,
+    textSecondary: d.slate, textMuted: d.slate, border: d.rule, borderLight: d.neutral,
+    onPrimary: d.light, onDanger: d.warningSurface,
+  };
+  return <ThemeContext.Provider value={{ ...parent, isDark: false, theme: { ...parent.theme, isDark: false, colors } }}>{children}</ThemeContext.Provider>;
+}

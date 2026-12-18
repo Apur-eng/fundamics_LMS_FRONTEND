@@ -1,3 +1,5 @@
+import { MonthlyBarData } from '../components/charts/MonthlyAttendanceBarChart';
+
 export interface UpcomingClassItem {
   id: string;
   subject: string;
@@ -15,6 +17,7 @@ export interface RecentResultItem {
   score: number;
   maxScore: number;
   date: string;
+  subjectMarks?: { id: string; name: string; score: number; possible: number }[];
   hasDocument?: boolean;
   documentFilename?: string | null;
   resultId?: string;
@@ -36,6 +39,7 @@ export interface ResultDocumentItem {
 }
 
 export interface DayAttendanceRecord {
+  sessionCount?: number;
   date: string; // YYYY-MM-DD
   dayNumber: number; // 1-31
   dayOfWeek: number; // 0 (Sun) to 6 (Sat)
@@ -76,6 +80,7 @@ export interface NoticeItem {
   id: string;
   title: string;
   category: string;
+  content?: string;
   date: string;
   isUrgent?: boolean;
 }
@@ -97,14 +102,20 @@ export interface StudentDashboardData {
     classGrade: string;
     board: string;
     branch: string;
+    academicSession?: string;
   };
-  attendance: {
+  unavailableSections?: string[];
+  attendance?: {
     percentage: number;
     presentDays: number;
+    absentDays?: number;
+    lateDays?: number;
+    excusedDays?: number;
     totalDays: number;
     status: 'EXCELLENT' | 'GOOD' | 'WARNING';
   };
   dayWiseAttendance?: MonthlyAttendanceSummary;
+  monthlyAttendanceHistory?: MonthlyBarData[];
   performanceMetrics?: PerformanceMetrics;
   upcomingClasses: UpcomingClassItem[];
   recentResults: RecentResultItem[];
@@ -128,6 +139,50 @@ export interface TeacherTaskItem {
   priority: 'HIGH' | 'MEDIUM' | 'LOW';
 }
 
+export interface LowAttendanceStudentItem {
+  id: string;
+  name: string;
+  studentCode: string;
+  percentage: number;
+  presentDays: number;
+  totalDays: number;
+  batchName?: string;
+}
+
+export interface StudentAtRiskItem {
+  id: string;
+  name: string;
+  studentCode: string;
+  averageScore: number;
+  lastScore: number;
+  status: 'DECLINING' | 'BELOW_60';
+  batchName?: string;
+}
+
+export interface TeacherBatchAnalytics {
+  batchId: string;
+  batchName: string;
+  className: string;
+  totalStudents: number;
+  attendance: {
+    overallPercentage: number;
+    presentToday: number;
+    absentToday: number;
+    dailyTrends: { day: string; percentage: number; present: number; absent: number }[];
+    monthlyTrends: MonthlyBarData[];
+    lowAttendanceStudents: LowAttendanceStudentItem[];
+  };
+  examination: {
+    averageMarks: number;
+    highestMarks: number;
+    lowestMarks: number;
+    latestExamName: string;
+    distribution: { label: string; count: number; percentage: number; color: string }[];
+    studentsAtRisk: StudentAtRiskItem[];
+    progression: { examId: string; examName: string; date: string; averageScore: number; highestScore: number }[];
+  };
+}
+
 export interface TeacherDashboardData {
   greeting: string;
   facultyProfile: {
@@ -144,6 +199,7 @@ export interface TeacherDashboardData {
   };
   todaySchedule: TeacherScheduleItem[];
   urgentTasks: TeacherTaskItem[];
+  analytics?: TeacherBatchAnalytics[];
 }
 
 export interface BranchOverviewItem {
@@ -160,6 +216,26 @@ export interface SystemActivityItem {
   actor: string;
 }
 
+export interface AdminAttendanceAnalytics {
+  totalStudents: number;
+  overallPercentage: number;
+  presentToday: number;
+  absentToday: number;
+  batchComparison: { batchName: string; className: string; percentage: number; totalStudents: number }[];
+  monthlyTrends: MonthlyBarData[];
+  lowAttendanceStudents: LowAttendanceStudentItem[];
+}
+
+export interface AdminAcademicAnalytics {
+  overallAverage: number;
+  highestMarks: number;
+  lowestMarks: number;
+  batchComparison: { batchName: string; className: string; averageMarks: number; highestMarks: number }[];
+  distribution: { label: string; count: number; percentage: number; color: string }[];
+  studentsAtRisk: StudentAtRiskItem[];
+  examComparisons: { examId: string; examName: string; date: string; averageScore: number; highestScore: number; lowestScore: number }[];
+}
+
 export interface AdminDashboardData {
   metrics: {
     activeStudents: number;
@@ -169,4 +245,8 @@ export interface AdminDashboardData {
   };
   branchOverviews: BranchOverviewItem[];
   recentSystemActivity: SystemActivityItem[];
+  analytics?: {
+    attendance: AdminAttendanceAnalytics;
+    examination: AdminAcademicAnalytics;
+  };
 }

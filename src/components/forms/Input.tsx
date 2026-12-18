@@ -91,6 +91,7 @@ export const Input: React.FC<InputProps> = ({
         {leftIcon && <View style={[styles.iconLeft, { marginRight: spacing.sm }]}>{leftIcon}</View>}
 
         <TextInput
+          accessibilityLabel={label}
           placeholderTextColor={colors.textMuted}
           secureTextEntry={isActuallySecure}
           onFocus={handleFocus}
@@ -99,6 +100,8 @@ export const Input: React.FC<InputProps> = ({
             styles.textInput,
             {
               ...typography.body,
+              fontFamily: 'Jakarta',
+              minWidth: 0,
               color: colors.textPrimary,
               height: 48,
             },

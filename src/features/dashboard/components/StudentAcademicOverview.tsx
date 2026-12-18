@@ -1,3 +1,4 @@
+import { shadows as surfaceElevation } from '../../../theme/shadows';
 import React from 'react';
 import { View, StyleSheet, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -150,11 +151,7 @@ const styles = StyleSheet.create({
   },
   card: {
     borderWidth: 1,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 3,
-    elevation: 1,
+    ...surfaceElevation.sm,
   },
   cardHeader: {
     flexDirection: 'row',

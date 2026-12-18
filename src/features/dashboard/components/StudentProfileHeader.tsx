@@ -1,3 +1,4 @@
+import { shadows as surfaceElevation } from '../../../theme/shadows';
 import React from 'react';
 import {
   View,
@@ -8,12 +9,12 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../../../theme';
 import { Text } from '../../../components/common/Text';
 import { Avatar } from '../../../components/common/Avatar';
 
-const BRAND_LOGO = require('../../../../assets/fundamics_logo.png');
+const BRAND_LOGO = require('../../../../assets/fundamics-symbol.png');
 
 export interface StudentProfileHeaderProps {
   studentName: string;
@@ -200,11 +201,7 @@ const styles = StyleSheet.create({
   container: {
     borderBottomLeftRadius: 16,
     borderBottomRightRadius: 16,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
+    ...surfaceElevation.sm,
   },
   topRow: {
     flexDirection: 'row',

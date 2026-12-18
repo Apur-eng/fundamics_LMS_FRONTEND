@@ -35,7 +35,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ standalone = false }
   useEffect(() => {
     if (standalone || !navigation) return;
     const timer = setTimeout(() => {
-      navigation?.replace?.('Login');
+      navigation?.replace?.('PortalSelect');
     }, 1500);
     return () => clearTimeout(timer);
   }, [navigation, standalone]);
@@ -45,7 +45,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ standalone = false }
   const brandHeight = Math.round(brandWidth / 2);
 
   return (
-    <View style={[styles.container, { backgroundColor: '#FFFFFF' }]}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Brand-led Authentic Hero Display */}
       <View style={styles.content}>
         <Image
@@ -58,7 +58,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ standalone = false }
 
         {/* Subtle, Understated Brand Progress State */}
         <View style={[styles.indicatorContainer, { marginTop: spacing.xl }]}>
-          <ActivityIndicator size="small" color={colors.accent || '#3478B8'} />
+          <ActivityIndicator size="small" color={colors.primary} />
           <Text
             variant="bodySmall"
             color="secondary"
