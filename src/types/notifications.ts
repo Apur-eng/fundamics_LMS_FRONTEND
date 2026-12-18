@@ -11,6 +11,8 @@ export interface NotificationItem {
   content: string;
   category: NotificationCategory;
   date: string;
+  priority?: import('./backend').BackendNoticeResponse['priority'];
+  hasAttachment?: boolean;
   isUrgent?: boolean;
   isRead?: boolean;
   signatory?: string;

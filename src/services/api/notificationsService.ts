@@ -1,8 +1,7 @@
-import { apiClient, USE_MOCK_API } from './apiClient';
+import { apiClient } from './apiClient';
 import { ApiResponse } from '../../types/api';
 import { NotificationItem, NotificationCategory } from '../../types/notifications';
-import { BackendNoteResponse, BackendNoticeResponse } from '../../types/backend';
-import { storageService } from '../storage/storageService';
+import { BackendNoticeResponse } from '../../types/backend';
 
 const MOCK_NOTIFICATIONS: NotificationItem[] = [
   {
@@ -67,14 +66,14 @@ const MOCK_NOTIFICATIONS: NotificationItem[] = [
 export const notificationsService = {
   /**
    * Fetches official circulars and notices.
-   * Connects to the authoritative backend endpoint: GET /api/v1/student/me/notes
-   * (or falls back to institutional circular fixtures).
+   * Connects to the authoritative backend endpoint: GET /api/v1/notices.
    */
   async getNotifications(
-    category?: NotificationCategory
+    category?: NotificationCategory,
+    refresh = false,
   ): Promise<ApiResponse<NotificationItem[]>> {
-    // Explicit demo mode configuration only
-    if (USE_MOCK_API) {
+    // Explicit demo mode or temporary test-skip session
+    if (apiClient.isMockSession()) {
       await apiClient.simulateLatency(350);
       let items = [...MOCK_NOTIFICATIONS];
       if (category && category !== 'ALL') {
@@ -88,36 +87,55 @@ export const notificationsService = {
     }
 
     // Authoritative backend request to GET /api/v1/notices
-    const noticesRes = await apiClient.get<BackendNoticeResponse[]>('/notices');
-    const rawNotices = noticesRes.data || [];
+    const noticesRes = await apiClient.getStudentRead<BackendNoticeResponse[]>('/notices', refresh);
+    const rawNotices = noticesRes.data;
+    if (!noticesRes.success || !Array.isArray(rawNotices)) {
+      throw new Error('Unable to load announcements.');
+    }
 
     // Map published backend notices
-    let items: NotificationItem[] = rawNotices.map((notice) => {
-      let mappedCategory: NotificationCategory = 'ACADEMIC';
-      const audience = (notice.target_audience || '').toUpperCase();
-      const titleLower = (notice.title || '').toLowerCase();
-      if (audience === 'ADMIN' || audience === 'ADMINISTRATIVE') {
-        mappedCategory = 'ADMINISTRATIVE';
-      } else if (titleLower.includes('exam') || titleLower.includes('test') || titleLower.includes('simulation')) {
-        mappedCategory = 'EXAMINATIONS';
-      } else if (titleLower.includes('schedule') || titleLower.includes('timing') || titleLower.includes('batch')) {
-        mappedCategory = 'SCHEDULE';
-      }
+    let items: NotificationItem[] = [...new Map(rawNotices.map((n) => [n.id, n])).values()]
+      .sort(
+        (a, b) =>
+          (Date.parse(b.published_at) || 0) - (Date.parse(a.published_at) || 0) || a.id.localeCompare(b.id),
+      )
+      .map((notice) => {
+        let mappedCategory: NotificationCategory = 'ACADEMIC';
+        const audience = (notice.target_audience || '').toUpperCase();
+        const titleLower = (notice.title || '').toLowerCase();
+        if (audience === 'ADMIN' || audience === 'ADMINISTRATIVE') {
+          mappedCategory = 'ADMINISTRATIVE';
+        } else if (
+          titleLower.includes('exam') ||
+          titleLower.includes('test') ||
+          titleLower.includes('simulation')
+        ) {
+          mappedCategory = 'EXAMINATIONS';
+        } else if (
+          titleLower.includes('schedule') ||
+          titleLower.includes('timing') ||
+          titleLower.includes('batch')
+        ) {
+          mappedCategory = 'SCHEDULE';
+        }
 
-      return {
-        id: notice.id,
-        title: notice.title,
-        content: notice.content,
-        category: mappedCategory,
-        date: new Date(notice.published_at).toLocaleDateString('en-IN', {
-          day: 'numeric',
-          month: 'short',
-        }),
-        isUrgent: notice.priority === 'URGENT' || notice.priority === 'HIGH',
-        isRead: false,
-        signatory: 'Academic Cell • Fundemics LMS',
-      };
-    });
+        return {
+          id: notice.id,
+          title: notice.title,
+          content: notice.content,
+          category: mappedCategory,
+          date: Number.isFinite(Date.parse(notice.published_at))
+            ? new Date(notice.published_at).toLocaleDateString('en-IN', {
+                day: 'numeric',
+                month: 'short',
+                timeZone: 'Asia/Kolkata',
+              })
+            : '',
+          priority: notice.priority,
+          hasAttachment: !!notice.attachment_file_id,
+          isUrgent: notice.priority === 'URGENT' || notice.priority === 'HIGH',
+        };
+      });
 
     if (category && category !== 'ALL') {
       items = items.filter((n) => n.category === category);

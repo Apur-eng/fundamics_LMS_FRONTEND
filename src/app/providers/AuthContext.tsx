@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
 import { User, UserRole, LoginCredentials, AuthState } from '../../types/auth';
 import { authService } from '../../services/api/authService';
-import { apiClient, USE_MOCK_API } from '../../services/api/apiClient';
+import { apiClient, TEST_SKIP_LOGIN_TOKEN, USE_MOCK_API } from '../../services/api/apiClient';
+import { storageService } from '../../services/storage/storageService';
 import {
   MOCK_STUDENT_USER,
   MOCK_TEACHER_USER,
@@ -13,6 +14,7 @@ export interface AuthContextType extends AuthState {
   isHydrating: boolean;
   login: (credentials: LoginCredentials) => Promise<boolean>;
   logout: () => Promise<void>;
+  skipLoginForTest: () => Promise<void>; // TEMP_TEST_SKIP_LOGIN
   switchRole: (role: UserRole) => void;
   clearError: () => void;
 }
@@ -141,6 +143,20 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     setAuthState((prev) => ({ ...prev, error: null }));
   };
 
+  // TEMP_TEST_SKIP_LOGIN: Temporary Student session bypass for UI testing — safe to delete later
+  const skipLoginForTest = async () => {
+    const testUser: User = { ...MOCK_STUDENT_USER };
+    apiClient.setToken(TEST_SKIP_LOGIN_TOKEN);
+    await storageService.setAuthToken(TEST_SKIP_LOGIN_TOKEN);
+    await storageService.setUserSession(testUser);
+    setAuthState({
+      isAuthenticated: true,
+      user: testUser,
+      isLoading: false,
+      error: null,
+    });
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -149,6 +165,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         isHydrating,
         login,
         logout,
+        skipLoginForTest,
         switchRole,
         clearError,
       }}

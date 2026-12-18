@@ -1,223 +1,69 @@
 import React, { useState } from 'react';
-import {
-  View,
-  ScrollView,
-  RefreshControl,
-  StyleSheet,
-  TouchableOpacity,
-} from 'react-native';
+import { RefreshControl, ScrollView, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
-import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '../../../theme';
+import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
+import { StudentStackParamList, StudentTabParamList } from '../../../app/navigation/types';
+import { useAuth } from '../../../app/providers/AuthContext';
 import { Text } from '../../../components/common/Text';
 import { ErrorState } from '../../../components/feedback/ErrorState';
-import { StudentProfileHeader } from '../components/StudentProfileHeader';
-import { StudentQuickMetrics } from '../components/StudentQuickMetrics';
-import { StudentAcademicOverview } from '../components/StudentAcademicOverview';
-import { StudentAttendanceSummaryCard } from '../components/StudentAttendanceSummaryCard';
-import { StudentPerformanceCard } from '../components/StudentPerformanceCard';
-import { StudentClassesCard } from '../components/StudentClassesCard';
-import { StudentStudyResourcesCard } from '../components/StudentStudyResourcesCard';
-import { StudentNoticesCard } from '../components/StudentNoticesCard';
-import { DashboardSkeleton } from '../components/DashboardSkeleton';
 import { TestResultDetailSheet } from '../../results/components/TestResultDetailSheet';
+import { RecentResultItem, StudentDashboardData } from '../../../types/dashboard';
+import { spacing, StudentHomeTheme } from '../../../theme';
+import { dashboardColors as c, dashboardShape as shape } from '../../../theme/studentDashboard';
+import { DashboardSkeleton } from '../components/DashboardSkeleton';
+import { Action } from '../components/StudentHomeElements';
+import { frame, StudentDashboardHero } from '../components/DashboardFrame';
+import { DashboardNoticePreview, RecentExaminations } from '../components/DashboardRecords';
+import { AttendanceActivity, AttendanceOverview } from '../components/DashboardAttendance';
+import { StudentScoreHistory } from '../components/StudentScoreHistory';
 import { useStudentDashboard } from '../hooks/useStudentDashboard';
-import { useAuth } from '../../../app/providers/AuthContext';
-import { RecentResultItem } from '../../../types/dashboard';
 
-export const StudentDashboardScreen: React.FC = () => {
-  const { colors, spacing } = useTheme();
-  const insets = useSafeAreaInsets();
-  const navigation = useNavigation<any>();
-  const { user, logout } = useAuth();
+export function StudentDashboardScreen() {
+  const navigation = useNavigation<NavigationProp<StudentTabParamList & StudentStackParamList>>();
+  const { user } = useAuth();
+  const focused = useIsFocused();
+  const state = useStudentDashboard();
+  if (state.loading && !state.data) return <StudentHomeTheme><DashboardSkeleton /></StudentHomeTheme>;
+  if (!state.data) return <ErrorState message="Unable to load your academic records." onRetry={state.refetch} />;
+  return <><StudentHome {...state} data={state.data} avatar={user?.avatarUrl} open={route => navigation.navigate(route)}
+    openNotice={id => navigation.navigate('StudentNotificationsTab', { noticeId: id })} />
+    {focused && <StatusBar style="light" />}</>;
+}
 
-  const { data, loading, refreshing, error, refetch, onRefresh } = useStudentDashboard();
-
-  // Test inspection modal sheet state
-  const [selectedResult, setSelectedResult] = useState<RecentResultItem | null>(null);
-  const [detailVisible, setDetailVisible] = useState(false);
-
-  // Safe bottom padding so scrollable content is NEVER hidden behind bottom tab bar
-  const bottomContentPadding = Math.max(insets.bottom, 16) + 84;
-
-  if (loading && !data) {
-    return (
-      <View style={{ flex: 1, backgroundColor: colors.background }}>
-        <DashboardSkeleton />
-      </View>
-    );
+type Route = 'StudentProfile' | 'StudentResultsTab' | 'StudentAttendanceTab' | 'StudentNotificationsTab';
+interface HomeProps {
+  data: StudentDashboardData; avatar?: string | null; error?: string | null; refreshing: boolean;
+  open: (route: Route) => void; openNotice: (id: string) => void; onRefresh: () => void; refetch: () => void;
+}
+export function StudentHome({ data, avatar, error, refreshing, open, openNotice, onRefresh, refetch }: HomeProps) {
+  const safe = useSafeAreaInsets();
+  const [selected, select] = useState<RecentResultItem | null>(null);
+  const [refreshVersion, refreshWeek] = useState(0);
+  const failed = data.unavailableSections || [];
+  const notices = () => open('StudentNotificationsTab');
+  const results = () => open('StudentResultsTab');
+  function refresh() {
+    refreshWeek(n => n + 1);
+    onRefresh();
   }
-
-  if (error && !data) {
-    return (
-      <View style={{ flex: 1, backgroundColor: colors.background, justifyContent: 'center' }}>
-        <ErrorState message={error} onRetry={refetch} />
-      </View>
-    );
-  }
-
-  if (!data) return null;
-
-  const {
-    academicProfile,
-    attendance,
-    performanceMetrics,
-    upcomingClasses,
-    recentResults,
-    notices,
-    studyResources,
-  } = data;
-
-  const handleSelectResult = (item: RecentResultItem) => {
-    setSelectedResult(item);
-    setDetailVisible(true);
-  };
-
-  return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
-      {/* SINGLE NATURAL VERTICAL SCROLL TREE */}
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={[
-          styles.scrollContent,
-          { paddingBottom: bottomContentPadding },
-        ]}
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            tintColor={colors.brandBlue || colors.primary}
-            colors={[colors.brandBlue || colors.primary]}
-          />
-        }
-      >
-        {/* 1. BRAND-LED COMPACT NATURAL-SCROLLING NAVY PROFILE HEADER */}
-        <StudentProfileHeader
-          studentName={academicProfile.studentName}
-          greeting={data.greeting}
-          admissionNumber={academicProfile.admissionNumber}
-          classGrade={academicProfile.classGrade}
-          board={academicProfile.board}
-          branch={academicProfile.branch}
-          avatarUrl={user?.avatarUrl}
-          hasUnreadNotifications={notices && notices.length > 0}
-          onNotificationPress={() => navigation.navigate('StudentNotificationsTab')}
-          onSignOut={logout}
-        />
-
-        {/* 2. CARD CONTENT CONTAINER */}
-        <View style={[styles.mainCardsSection, { paddingHorizontal: spacing.screenPadding }]}>
-          {/* Background Sync Error Banner (Non-destructive) */}
-          {error && (
-            <View
-              style={[
-                styles.syncErrorBanner,
-                {
-                  backgroundColor: colors.dangerContainer,
-                  borderColor: colors.danger,
-                },
-              ]}
-            >
-              <Ionicons name="cloud-offline-outline" size={16} color={colors.danger} style={{ marginRight: 6 }} />
-              <Text variant="caption" color="danger" style={{ flex: 1 }}>
-                Sync issue: {error}. Presenting cached academic records.
-              </Text>
-              <TouchableOpacity onPress={refetch} activeOpacity={0.7} style={{ marginLeft: 6 }}>
-                <Text variant="caption" color="danger" weight="700">
-                  Retry
-                </Text>
-              </TouchableOpacity>
-            </View>
-          )}
-
-          {/* Quick Pulse Metrics (Attendance, Test Average, Classes) */}
-          <StudentQuickMetrics
-            attendancePercentage={attendance.percentage}
-            presentDays={attendance.presentDays}
-            totalDays={attendance.totalDays}
-            testAverage={performanceMetrics?.averageScore}
-            deltaTrend={performanceMetrics?.deltaTrend}
-            trendDirection={performanceMetrics?.trendDirection}
-            classesCount={upcomingClasses.length}
-            nextClassTime={upcomingClasses.length > 0 ? upcomingClasses[0].time.split(' - ')[0] : undefined}
-            onAttendancePress={() => navigation.navigate('StudentAttendance')}
-            onPerformancePress={() => navigation.navigate('StudentResultsTab')}
-            onTimetablePress={() => navigation.navigate('StudentClassesTab')}
-          />
-
-          {/* Academic Overview: Programme & Enrollment Details */}
-          <StudentAcademicOverview
-            classGrade={academicProfile.classGrade}
-            board={academicProfile.board}
-            admissionNumber={academicProfile.admissionNumber}
-            branch={academicProfile.branch}
-          />
-
-          {/* Attendance Summary Card (Green accent, compliant status) */}
-          <StudentAttendanceSummaryCard
-            percentage={attendance.percentage}
-            presentDays={attendance.presentDays}
-            totalDays={attendance.totalDays}
-            status={attendance.status}
-            onViewDetails={() => navigation.navigate('StudentAttendance')}
-          />
-
-          {/* Test Performance Card (Blue & Gold accents) */}
-          <StudentPerformanceCard
-            metrics={performanceMetrics}
-            results={recentResults}
-            onSelectResult={handleSelectResult}
-            onViewAll={() => navigation.navigate('StudentResultsTab')}
-          />
-
-          {/* Today's Timetable & Classes (Green accent) */}
-          <StudentClassesCard
-            classes={upcomingClasses}
-            onViewAll={() => navigation.navigate('StudentClassesTab')}
-          />
-
-          {/* Study Resources / Notes (Brand blue accent) */}
-          <StudentStudyResourcesCard
-            resources={studyResources}
-            onViewAll={() => navigation.navigate('StudentClassesTab')}
-          />
-
-          {/* Official Notices & Circulars (Warm accent) */}
-          <StudentNoticesCard
-            notices={notices}
-            onViewAll={() => navigation.navigate('StudentNotificationsTab')}
-          />
+  return <StudentHomeTheme><View style={{ flex: 1, backgroundColor: c.canvas }}>
+    <ScrollView style={{ flex: 1 }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={c.light} />}
+      contentContainerStyle={{ flexGrow: 1 }}>
+      <StudentDashboardHero data={data} avatar={avatar} onProfile={() => open('StudentProfile')} onNotices={notices} />
+      <View style={{ flex: 1, marginTop: -shape.sheet, borderTopLeftRadius: shape.sheet, borderTopRightRadius: shape.sheet, backgroundColor: c.canvas }}>
+        <View style={[frame.reader, { paddingTop: spacing.sm, paddingLeft: spacing.lg + safe.left, paddingRight: spacing.lg + safe.right,
+          paddingBottom: 104 + safe.bottom, gap: spacing.xl }]}>
+          <DashboardNoticePreview notices={data.notices} unavailable={failed.includes('Notices')} open={openNotice} viewAll={notices} />
+          <AttendanceOverview attendance={data.attendance} unavailable={failed.includes('Attendance')} viewDetails={() => open('StudentAttendanceTab')} />
+          <AttendanceActivity supplied={data.dayWiseAttendance} refreshVersion={refreshVersion} />
+          <StudentScoreHistory metrics={data.performanceMetrics} unavailable={failed.includes('Results')} onViewAll={results} />
+          <RecentExaminations results={data.recentResults} unavailable={failed.includes('Results')} open={select} viewAll={results} />
+          {!!(error || failed.length) && <View style={frame.row}><Text variant="bodySmall" color="secondary" style={frame.grow}>
+            {error ? 'Unable to refresh your academic records.' : failed.join(', ') + ' unavailable.'}</Text><Action label="Retry" onPress={refetch} /></View>}
         </View>
-      </ScrollView>
-
-      {/* Test Result Inspection Bottom Sheet */}
-      <TestResultDetailSheet
-        visible={detailVisible}
-        result={selectedResult}
-        onClose={() => {
-          setDetailVisible(false);
-          setSelectedResult(null);
-        }}
-      />
-    </View>
-  );
-};
-
-const styles = StyleSheet.create({
-  scrollContent: {
-    flexGrow: 1,
-  },
-  mainCardsSection: {
-    paddingTop: 14,
-  },
-  syncErrorBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 10,
-    borderRadius: 8,
-    borderWidth: 1,
-    marginBottom: 12,
-  },
-});
+      </View>
+    </ScrollView>
+    <TestResultDetailSheet result={selected} visible={!!selected} onClose={() => select(null)} />
+  </View></StudentHomeTheme>;
+}

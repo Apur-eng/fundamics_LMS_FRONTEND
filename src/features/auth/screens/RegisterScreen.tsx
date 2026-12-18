@@ -1,3 +1,4 @@
+import { layout } from '../../../components/common/WorkspaceLayout';
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -258,7 +259,7 @@ export const RegisterScreen: React.FC = () => {
     return (
       <View style={[styles.screenContainer, { backgroundColor: colors.background }]}>
         <ScrollView
-          contentContainerStyle={[
+          contentContainerStyle={[layout.form,
             styles.scrollContent,
             { paddingHorizontal: spacing.screenPadding, paddingVertical: spacing.massive },
           ]}
@@ -366,7 +367,7 @@ export const RegisterScreen: React.FC = () => {
       style={{ flex: 1, backgroundColor: colors.background }}
     >
       <ScrollView
-        contentContainerStyle={[
+        contentContainerStyle={[layout.form,
           styles.scrollContent,
           { paddingHorizontal: spacing.screenPadding, paddingBottom: spacing.massive },
         ]}
@@ -411,7 +412,7 @@ export const RegisterScreen: React.FC = () => {
         >
           <View style={styles.stepInfoRow}>
             <Text variant="caption" color="primary" weight="700">
-              STEP {step} OF {TOTAL_STEPS}
+              Step {step} of {TOTAL_STEPS}
             </Text>
             <Text variant="caption" color="secondary" weight="600">
               {step === 1 && 'Student Details'}
@@ -422,23 +423,10 @@ export const RegisterScreen: React.FC = () => {
             </Text>
           </View>
 
-          {/* Progress Bar */}
-          <View
-            style={[
-              styles.progressBarTrack,
-              { backgroundColor: colors.surfaceVariant, borderRadius: borderRadius.full },
-            ]}
-          >
-            <View
-              style={[
-                styles.progressBarFill,
-                {
-                  backgroundColor: colors.primary,
-                  width: `${(step / TOTAL_STEPS) * 100}%`,
-                  borderRadius: borderRadius.full,
-                },
-              ]}
-            />
+          <View accessibilityRole="progressbar" accessibilityValue={{ min: 1, max: TOTAL_STEPS, now: step }}
+            style={{ flexDirection: 'row', gap: spacing.xs, marginTop: spacing.md }}>
+            {Array.from({ length: TOTAL_STEPS }, (_, index) => <View key={index}
+              style={{ flex: 1, height: spacing.xs, borderRadius: borderRadius.full, backgroundColor: index < step ? colors.primary : colors.border }} />)}
           </View>
         </View>
 

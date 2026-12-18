@@ -1,3 +1,4 @@
+import { layout } from '../../../components/common/WorkspaceLayout';
 import React, { useState } from 'react';
 import {
   View,
@@ -105,7 +106,7 @@ export const ResetPasswordScreen: React.FC = () => {
       style={{ flex: 1, backgroundColor: colors.background }}
     >
       <ScrollView
-        contentContainerStyle={[
+        contentContainerStyle={[layout.form,
           styles.scrollContent,
           { paddingHorizontal: spacing.screenPadding, paddingTop: spacing.xl, paddingBottom: spacing.xxl },
         ]}

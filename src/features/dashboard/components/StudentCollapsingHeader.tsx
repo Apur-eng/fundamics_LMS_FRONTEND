@@ -1,3 +1,4 @@
+import { shadows as surfaceElevation } from '../../../theme/shadows';
 import React from 'react';
 import {
   View,
@@ -137,9 +138,9 @@ export const StudentCollapsingHeader: React.FC<StudentCollapsingHeaderProps> = (
               styles.brandRow,
               {
                 opacity: brandOpacity,
+                pointerEvents: 'box-none',
               },
             ]}
-            pointerEvents="box-none"
           >
             <View style={styles.monogram}>
               <Text style={styles.monogramText} color="inverse" weight="800">
@@ -163,9 +164,9 @@ export const StudentCollapsingHeader: React.FC<StudentCollapsingHeaderProps> = (
               {
                 opacity: compactOpacity,
                 transform: [{ translateY: compactTranslateY }],
+                pointerEvents: 'box-none',
               },
             ]}
-            pointerEvents="box-none"
           >
             <View style={styles.compactAvatarWrapper}>
               <Avatar
@@ -242,9 +243,9 @@ export const StudentCollapsingHeader: React.FC<StudentCollapsingHeaderProps> = (
             opacity: expandedOpacity,
             transform: [{ translateY: expandedTranslateY }],
             paddingHorizontal: spacing.screenPadding,
+            pointerEvents: 'box-none',
           },
         ]}
-        pointerEvents="box-none"
       >
         <View style={styles.profileRow}>
           {/* Large Student Profile Picture */}
@@ -339,11 +340,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     overflow: 'hidden',
-    shadowColor: '#0B182B',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 10,
-    elevation: 8,
+    ...surfaceElevation.sm,
   },
   decorativeCircleTopRight: {
     position: 'absolute',

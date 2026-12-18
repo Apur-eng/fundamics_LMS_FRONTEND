@@ -1,13 +1,14 @@
+import { useReducedMotion } from '../../theme/useReducedMotion';
 import React from 'react';
 import {
   Modal,
   View,
-  TouchableOpacity,
+  Pressable,
   StyleSheet,
   ViewStyle,
-  TouchableWithoutFeedback,
   KeyboardAvoidingView,
   Platform,
+  useWindowDimensions,
 } from 'react-native';
 import { useTheme } from '../../theme';
 import { Text } from './Text';
@@ -31,66 +32,66 @@ export const ModalSheet: React.FC<ModalSheetProps> = ({
 }) => {
   const { colors, spacing, borderRadius, shadows } = useTheme();
 
+  const wide = useWindowDimensions().width >= 768;
+  const reduced = useReducedMotion();
   return (
     <Modal
       transparent
       visible={visible}
-      animationType="slide"
+      animationType={reduced ? 'none' : 'slide'}
       onRequestClose={onClose}
     >
-      <TouchableWithoutFeedback onPress={onClose}>
-        <View style={[styles.backdrop, { backgroundColor: colors.overlay }]}>
-          <TouchableWithoutFeedback onPress={() => {}}>
-            <KeyboardAvoidingView
-              behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-              style={styles.keyboardView}
-            >
-              <View
-                style={[
-                  styles.sheetContainer,
-                  {
-                    backgroundColor: colors.surfaceElevated,
-                    borderTopLeftRadius: borderRadius.xl,
-                    borderTopRightRadius: borderRadius.xl,
-                    padding: spacing.screenPadding,
-                  },
-                  shadows.lg,
-                  style,
-                ]}
-              >
-                {/* Drag Handle Indicator */}
-                <View
-                  style={[
-                    styles.dragHandle,
-                    {
-                      backgroundColor: colors.border,
-                      borderRadius: borderRadius.full,
-                      marginBottom: spacing.md,
-                    },
-                  ]}
-                />
+      <View style={[styles.backdrop, { backgroundColor: colors.overlay, justifyContent: wide ? 'center' : 'flex-end' }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Dismiss dialog" onPress={onClose} style={StyleSheet.absoluteFill} />
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          style={[styles.keyboardView, wide && { maxWidth: 560, alignSelf: 'center' }]}
+        >
+          <View
+            style={[
+              styles.sheetContainer,
+              {
+                backgroundColor: colors.surfaceElevated,
+                borderRadius: wide ? borderRadius.lg : 0,
+                borderTopLeftRadius: borderRadius.xl,
+                borderTopRightRadius: borderRadius.xl,
+                padding: spacing.screenPadding,
+              },
+              shadows.lg,
+              style,
+            ]}
+          >
+            {/* Drag Handle Indicator */}
+            <View
+              style={[
+                styles.dragHandle,
+                {
+                  backgroundColor: colors.border,
+                  borderRadius: borderRadius.full,
+                  marginBottom: spacing.md,
+                },
+              ]}
+            />
 
-                {/* Header Slot */}
-                {title && (
-                  <View style={{ marginBottom: spacing.md }}>
-                    <Text variant="h3" color="primary">
-                      {title}
-                    </Text>
-                    {subtitle && (
-                      <Text variant="bodySmall" color="secondary" style={{ marginTop: 2 }}>
-                        {subtitle}
-                      </Text>
-                    )}
-                  </View>
+            {/* Header Slot */}
+            {title && (
+              <View style={{ marginBottom: spacing.md }}>
+                <Text variant="h3" color="primary">
+                  {title}
+                </Text>
+                {subtitle && (
+                  <Text variant="bodySmall" color="secondary" style={{ marginTop: 2 }}>
+                    {subtitle}
+                  </Text>
                 )}
-
-                {/* Main Content */}
-                {children}
               </View>
-            </KeyboardAvoidingView>
-          </TouchableWithoutFeedback>
-        </View>
-      </TouchableWithoutFeedback>
+            )}
+
+            {/* Main Content */}
+            {children}
+          </View>
+        </KeyboardAvoidingView>
+      </View>
     </Modal>
   );
 };

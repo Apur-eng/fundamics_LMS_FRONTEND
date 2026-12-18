@@ -1,47 +1,29 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useWorkspaceNavigation } from './WorkspaceNavigation';
 import { Ionicons } from '@expo/vector-icons';
 import { AdminTabParamList } from './types';
-import { useTheme } from '../../theme';
-import { AdminDashboardScreen } from '../../features/dashboard';
+import { AdminDashboardScreen, AdminDashboardPreview } from '../../features/dashboard/screens/AdminDashboardScreen';
 import { StudentsPlaceholderScreen } from '../../features/students';
 import { FeesPlaceholderScreen } from '../../features/fees';
 import { NotificationsPlaceholderScreen } from '../../features/notifications';
 
+import { EmptyState } from '../../components/feedback/EmptyState';
+const PreviewNotices = () => <EmptyState title="Broadcasts" description="Published notices are available in a signed-in workspace." />;
+export const AdminWorkspacePreview = () => <AdminNavigator preview />;
+
 const Tab = createBottomTabNavigator<AdminTabParamList>();
 
-export const AdminNavigator: React.FC = () => {
-  const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
-
-  const tabPaddingBottom = Math.max(insets.bottom, 8);
-  const tabHeight = 54 + tabPaddingBottom;
+export const AdminNavigator = ({ preview = false }: { preview?: boolean }) => {
+  const workspace = useWorkspaceNavigation('Admin');
 
   return (
-    <Tab.Navigator
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: {
-          backgroundColor: colors.surface,
-          borderTopColor: colors.border,
-          height: tabHeight,
-          paddingBottom: tabPaddingBottom,
-          paddingTop: 6,
-        },
-        tabBarLabelStyle: {
-          fontSize: 11,
-          fontWeight: '600',
-        },
-      }}
-    >
+    <Tab.Navigator {...workspace}>
       <Tab.Screen
         name="AdminDashboardTab"
-        component={AdminDashboardScreen}
+        component={preview ? AdminDashboardPreview : AdminDashboardScreen}
         options={{
-          tabBarLabel: 'Command',
+          tabBarLabel: 'Overview',
           tabBarIcon: ({ color, size, focused }) => (
             <Ionicons name={focused ? 'analytics' : 'analytics-outline'} size={size} color={color} />
           ),
@@ -69,7 +51,7 @@ export const AdminNavigator: React.FC = () => {
       />
       <Tab.Screen
         name="AdminNotificationsTab"
-        component={NotificationsPlaceholderScreen}
+        component={preview ? PreviewNotices : NotificationsPlaceholderScreen}
         options={{
           tabBarLabel: 'Broadcasts',
           tabBarIcon: ({ color, size, focused }) => (

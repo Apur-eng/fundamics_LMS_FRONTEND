@@ -135,6 +135,7 @@ export interface BackendSubjectResult {
   max_marks: number;
   percentage: number;
   grade: string | null;
+  remarks?: string | null;
   published_at: string | null;
   document_file_id?: string | null;
   document_filename?: string | null;

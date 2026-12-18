@@ -14,10 +14,23 @@ import {
   AdminDashboardData,
   MonthlyAttendanceSummary,
   PerformanceMetrics,
+  TeacherBatchAnalytics,
+  AdminAttendanceAnalytics,
+  AdminAcademicAnalytics,
 } from '../../types/dashboard';
+import { MonthlyBarData } from '../../components/charts/MonthlyAttendanceBarChart';
+
+// --- DEVELOPMENT FIXTURE: MONTHLY ATTENDANCE HISTORY (6 MONTHS) ---
+export const DEV_FIXTURE_MONTHLY_ATTENDANCE_HISTORY: MonthlyBarData[] = [
+  { monthKey: '2026-05', monthName: 'May', presentDays: 21, absentDays: 2, totalDays: 23, percentage: 91.3 },
+  { monthKey: '2026-06', monthName: 'Jun', presentDays: 23, absentDays: 1, totalDays: 24, percentage: 95.8 },
+  { monthKey: '2026-07', monthName: 'Jul', presentDays: 22, absentDays: 3, totalDays: 25, percentage: 88.0 },
+  { monthKey: '2026-08', monthName: 'Aug', presentDays: 23, absentDays: 2, totalDays: 25, percentage: 92.0 },
+  { monthKey: '2026-09', monthName: 'Sep', presentDays: 24, absentDays: 2, totalDays: 26, percentage: 92.3 },
+  { monthKey: '2026-10', monthName: 'Oct', presentDays: 23, absentDays: 1, totalDays: 24, percentage: 95.8 },
+];
 
 // --- DEVELOPMENT FIXTURE: SEPTEMBER 2026 DAY-WISE ATTENDANCE ---
-// Isolated fixture for visual validation while backend day-logs endpoint is developed.
 export const DEV_FIXTURE_SEPTEMBER_ATTENDANCE: MonthlyAttendanceSummary = {
   monthName: 'September 2026',
   monthKey: '2026-09',
@@ -112,6 +125,7 @@ export const MOCK_STUDENT_DASHBOARD: StudentDashboardData = {
     status: 'EXCELLENT',
   },
   dayWiseAttendance: DEV_FIXTURE_SEPTEMBER_ATTENDANCE,
+  monthlyAttendanceHistory: DEV_FIXTURE_MONTHLY_ATTENDANCE_HISTORY,
   performanceMetrics: DEV_FIXTURE_PERFORMANCE_METRICS,
   upcomingClasses: [
     {
@@ -238,6 +252,111 @@ export const MOCK_STUDENT_DASHBOARD: StudentDashboardData = {
   ],
 };
 
+// --- MOCK TEACHER ANALYTICS FIXTURE ---
+export const DEV_FIXTURE_TEACHER_ANALYTICS: TeacherBatchAnalytics[] = [
+  {
+    batchId: 'batch-p1-xii',
+    batchName: 'Batch P1 (Class XII ISC Science)',
+    className: 'Class XII — Science',
+    totalStudents: 42,
+    attendance: {
+      overallPercentage: 89.4,
+      presentToday: 38,
+      absentToday: 4,
+      dailyTrends: [
+        { day: 'Mon', percentage: 92.8, present: 39, absent: 3 },
+        { day: 'Tue', percentage: 90.5, present: 38, absent: 4 },
+        { day: 'Wed', percentage: 95.2, present: 40, absent: 2 },
+        { day: 'Thu', percentage: 88.1, present: 37, absent: 5 },
+        { day: 'Fri', percentage: 90.5, present: 38, absent: 4 },
+        { day: 'Sat', percentage: 85.7, present: 36, absent: 6 },
+      ],
+      monthlyTrends: [
+        { monthKey: '2026-06', monthName: 'Jun', presentDays: 22, absentDays: 2, totalDays: 24, percentage: 91.7 },
+        { monthKey: '2026-07', monthName: 'Jul', presentDays: 23, absentDays: 3, totalDays: 26, percentage: 88.5 },
+        { monthKey: '2026-08', monthName: 'Aug', presentDays: 22, absentDays: 3, totalDays: 25, percentage: 88.0 },
+        { monthKey: '2026-09', monthName: 'Sep', presentDays: 24, absentDays: 2, totalDays: 26, percentage: 92.3 },
+        { monthKey: '2026-10', monthName: 'Oct', presentDays: 21, absentDays: 3, totalDays: 24, percentage: 87.5 },
+      ],
+      lowAttendanceStudents: [
+        { id: 'std-low-01', name: 'Kabir Rastogi', studentCode: 'FND-2025-1088', percentage: 68.2, presentDays: 58, totalDays: 85 },
+        { id: 'std-low-02', name: 'Prerna Mishra', studentCode: 'FND-2025-1104', percentage: 71.8, presentDays: 61, totalDays: 85 },
+      ],
+    },
+    examination: {
+      averageMarks: 81.2,
+      highestMarks: 98,
+      lowestMarks: 48,
+      latestExamName: 'Weekly Board Simulation #8',
+      distribution: [
+        { label: 'Distinction (≥90%)', count: 14, percentage: 33.3, color: '#13866B' },
+        { label: 'First Class (75-89%)', count: 18, percentage: 42.9, color: '#527DA8' },
+        { label: 'Second Class (60-74%)', count: 7, percentage: 16.7, color: '#C58A32' },
+        { label: 'Needs Attention (<60%)', count: 3, percentage: 7.1, color: '#C43D4B' },
+      ],
+      studentsAtRisk: [
+        { id: 'std-risk-01', name: 'Rohan Tripathi', studentCode: 'FND-2025-1092', averageScore: 52.4, lastScore: 48, status: 'BELOW_60' },
+        { id: 'std-risk-02', name: 'Ananya Saxena', studentCode: 'FND-2025-1110', averageScore: 61.0, lastScore: 54, status: 'DECLINING' },
+      ],
+      progression: [
+        { examId: 'ex-01', examName: 'Unit Check #5', date: '05 Sep', averageScore: 76.5, highestScore: 94 },
+        { examId: 'ex-02', examName: 'Weekly Test #6', date: '12 Sep', averageScore: 78.0, highestScore: 96 },
+        { examId: 'ex-03', examName: 'Organic Reactions', date: '19 Sep', averageScore: 82.5, highestScore: 98 },
+        { examId: 'ex-04', examName: 'Board Simulation #8', date: '26 Sep', averageScore: 81.2, highestScore: 98 },
+      ],
+    },
+  },
+  {
+    batchId: 'batch-m2-xi',
+    batchName: 'Batch M2 (Class XI ISC PCM)',
+    className: 'Class XI — Science',
+    totalStudents: 38,
+    attendance: {
+      overallPercentage: 92.1,
+      presentToday: 35,
+      absentToday: 3,
+      dailyTrends: [
+        { day: 'Mon', percentage: 94.7, present: 36, absent: 2 },
+        { day: 'Tue', percentage: 92.1, present: 35, absent: 3 },
+        { day: 'Wed', percentage: 89.5, present: 34, absent: 4 },
+        { day: 'Thu', percentage: 94.7, present: 36, absent: 2 },
+        { day: 'Fri', percentage: 92.1, present: 35, absent: 3 },
+        { day: 'Sat', percentage: 89.5, present: 34, absent: 4 },
+      ],
+      monthlyTrends: [
+        { monthKey: '2026-06', monthName: 'Jun', presentDays: 23, absentDays: 1, totalDays: 24, percentage: 95.8 },
+        { monthKey: '2026-07', monthName: 'Jul', presentDays: 24, absentDays: 2, totalDays: 26, percentage: 92.3 },
+        { monthKey: '2026-08', monthName: 'Aug', presentDays: 23, absentDays: 2, totalDays: 25, percentage: 92.0 },
+        { monthKey: '2026-09', monthName: 'Sep', presentDays: 24, absentDays: 2, totalDays: 26, percentage: 92.3 },
+      ],
+      lowAttendanceStudents: [
+        { id: 'std-low-03', name: 'Devendra Pandey', studentCode: 'FND-2025-1150', percentage: 69.4, presentDays: 59, totalDays: 85 },
+      ],
+    },
+    examination: {
+      averageMarks: 76.8,
+      highestMarks: 95,
+      lowestMarks: 44,
+      latestExamName: 'Kinematics & Vectors Check',
+      distribution: [
+        { label: 'Distinction (≥90%)', count: 9, percentage: 23.7, color: '#13866B' },
+        { label: 'First Class (75-89%)', count: 17, percentage: 44.7, color: '#527DA8' },
+        { label: 'Second Class (60-74%)', count: 8, percentage: 21.1, color: '#C58A32' },
+        { label: 'Needs Attention (<60%)', count: 4, percentage: 10.5, color: '#C43D4B' },
+      ],
+      studentsAtRisk: [
+        { id: 'std-risk-03', name: 'Shreya Shukla', studentCode: 'FND-2025-1155', averageScore: 54.0, lastScore: 49, status: 'BELOW_60' },
+      ],
+      progression: [
+        { examId: 'ex-11', examName: 'Foundation Test #1', date: '10 Aug', averageScore: 72.0, highestScore: 90 },
+        { examId: 'ex-12', examName: 'Calculus Intro', date: '25 Aug', averageScore: 74.5, highestScore: 92 },
+        { examId: 'ex-13', examName: 'Newton Laws', date: '10 Sep', averageScore: 76.0, highestScore: 94 },
+        { examId: 'ex-14', examName: 'Kinematics Check', date: '24 Sep', averageScore: 76.8, highestScore: 95 },
+      ],
+    },
+  },
+];
+
 // --- MOCK TEACHER DASHBOARD PAYLOAD ---
 export const MOCK_TEACHER_DASHBOARD: TeacherDashboardData = {
   greeting: 'Welcome back, Sir',
@@ -293,6 +412,68 @@ export const MOCK_TEACHER_DASHBOARD: TeacherDashboardData = {
       priority: 'MEDIUM',
     },
   ],
+  analytics: DEV_FIXTURE_TEACHER_ANALYTICS,
+};
+
+// --- MOCK ADMIN ANALYTICS FIXTURE ---
+export const DEV_FIXTURE_ADMIN_ANALYTICS: {
+  attendance: AdminAttendanceAnalytics;
+  examination: AdminAcademicAnalytics;
+} = {
+  attendance: {
+    totalStudents: 542,
+    overallPercentage: 91.8,
+    presentToday: 498,
+    absentToday: 44,
+    batchComparison: [
+      { batchName: 'Batch P1 (Class XII ISC)', className: 'Class XII', percentage: 93.4, totalStudents: 42 },
+      { batchName: 'Batch M2 (Class XI ISC)', className: 'Class XI', percentage: 92.1, totalStudents: 38 },
+      { batchName: 'Batch C1 (Class X ICSE)', className: 'Class X', percentage: 94.6, totalStudents: 45 },
+      { batchName: 'Morning Batch A (Triveni)', className: 'Class X', percentage: 89.2, totalStudents: 40 },
+      { batchName: 'Evening Batch B (Aliganj)', className: 'Class XII', percentage: 88.5, totalStudents: 36 },
+    ],
+    monthlyTrends: [
+      { monthKey: '2026-05', monthName: 'May', presentDays: 22, absentDays: 2, totalDays: 24, percentage: 91.7 },
+      { monthKey: '2026-06', monthName: 'Jun', presentDays: 23, absentDays: 1, totalDays: 24, percentage: 95.8 },
+      { monthKey: '2026-07', monthName: 'Jul', presentDays: 23, absentDays: 3, totalDays: 26, percentage: 88.5 },
+      { monthKey: '2026-08', monthName: 'Aug', presentDays: 23, absentDays: 2, totalDays: 25, percentage: 92.0 },
+      { monthKey: '2026-09', monthName: 'Sep', presentDays: 24, absentDays: 2, totalDays: 26, percentage: 92.3 },
+      { monthKey: '2026-10', monthName: 'Oct', presentDays: 22, absentDays: 2, totalDays: 24, percentage: 91.7 },
+    ],
+    lowAttendanceStudents: [
+      { id: 'adm-low-01', name: 'Kabir Rastogi', studentCode: 'FND-2025-1088', batchName: 'Batch P1', percentage: 68.2, presentDays: 58, totalDays: 85 },
+      { id: 'adm-low-02', name: 'Devendra Pandey', studentCode: 'FND-2025-1150', batchName: 'Batch M2', percentage: 69.4, presentDays: 59, totalDays: 85 },
+      { id: 'adm-low-03', name: 'Prerna Mishra', studentCode: 'FND-2025-1104', batchName: 'Batch P1', percentage: 71.8, presentDays: 61, totalDays: 85 },
+      { id: 'adm-low-04', name: 'Sameer Verma', studentCode: 'FND-2025-1201', batchName: 'Morning Batch A', percentage: 73.0, presentDays: 62, totalDays: 85 },
+    ],
+  },
+  examination: {
+    overallAverage: 79.5,
+    highestMarks: 99,
+    lowestMarks: 42,
+    batchComparison: [
+      { batchName: 'Batch P1 (Class XII)', className: 'Class XII', averageMarks: 81.2, highestMarks: 98 },
+      { batchName: 'Batch M2 (Class XI)', className: 'Class XI', averageMarks: 76.8, highestMarks: 95 },
+      { batchName: 'Batch C1 (Class X)', className: 'Class X', averageMarks: 84.5, highestMarks: 99 },
+      { batchName: 'Morning Batch A', className: 'Class X', averageMarks: 77.2, highestMarks: 94 },
+    ],
+    distribution: [
+      { label: 'Distinction (≥90%)', count: 142, percentage: 26.2, color: '#13866B' },
+      { label: 'First Class (75-89%)', count: 236, percentage: 43.5, color: '#527DA8' },
+      { label: 'Second Class (60-74%)', count: 118, percentage: 21.8, color: '#C58A32' },
+      { label: 'Needs Attention (<60%)', count: 46, percentage: 8.5, color: '#C43D4B' },
+    ],
+    studentsAtRisk: [
+      { id: 'adm-risk-01', name: 'Rohan Tripathi', studentCode: 'FND-2025-1092', batchName: 'Batch P1', averageScore: 52.4, lastScore: 48, status: 'BELOW_60' },
+      { id: 'adm-risk-02', name: 'Shreya Shukla', studentCode: 'FND-2025-1155', batchName: 'Batch M2', averageScore: 54.0, lastScore: 49, status: 'BELOW_60' },
+      { id: 'adm-risk-03', name: 'Gaurav Tewari', studentCode: 'FND-2025-1215', batchName: 'Morning Batch A', averageScore: 55.5, lastScore: 51, status: 'BELOW_60' },
+    ],
+    examComparisons: [
+      { examId: 'adm-ex-01', examName: 'Unit Assessment #1', date: 'July 2026', averageScore: 75.2, highestScore: 96, lowestScore: 42 },
+      { examId: 'adm-ex-02', examName: 'Mid-Term Simulation', date: 'August 2026', averageScore: 78.4, highestScore: 98, lowestScore: 45 },
+      { examId: 'adm-ex-03', examName: 'Board Simulation #8', date: 'September 2026', averageScore: 81.2, highestScore: 99, lowestScore: 48 },
+    ],
+  },
 };
 
 // --- MOCK ADMIN DASHBOARD PAYLOAD ---
@@ -343,4 +524,5 @@ export const MOCK_ADMIN_DASHBOARD: AdminDashboardData = {
       actor: 'Academic Cell',
     },
   ],
+  analytics: DEV_FIXTURE_ADMIN_ANALYTICS,
 };

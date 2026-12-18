@@ -1,5 +1,6 @@
+import { useReducedMotion } from '../../theme/useReducedMotion';
 import React, { useEffect, useRef } from 'react';
-import { Animated, ViewStyle, StyleProp } from 'react-native';
+import { Platform, Animated, ViewStyle, StyleProp } from 'react-native';
 import { useTheme } from '../../theme';
 
 export interface SkeletonProps {
@@ -18,25 +19,27 @@ export const Skeleton: React.FC<SkeletonProps> = ({
   const { colors, borderRadius: defaultRadius } = useTheme();
   const opacityAnim = useRef(new Animated.Value(0.4)).current;
 
+  const reducedMotion = useReducedMotion();
   useEffect(() => {
+    if (reducedMotion) return;
     const animation = Animated.loop(
       Animated.sequence([
         Animated.timing(opacityAnim, {
           toValue: 0.85,
           duration: 800,
-          useNativeDriver: true,
+          useNativeDriver: Platform.OS !== 'web',
         }),
         Animated.timing(opacityAnim, {
           toValue: 0.4,
           duration: 800,
-          useNativeDriver: true,
+          useNativeDriver: Platform.OS !== 'web',
         }),
       ])
     );
     animation.start();
 
     return () => animation.stop();
-  }, [opacityAnim]);
+  }, [opacityAnim, reducedMotion]);
 
   const resolvedRadius = borderRadius !== undefined ? borderRadius : defaultRadius.sm;
 

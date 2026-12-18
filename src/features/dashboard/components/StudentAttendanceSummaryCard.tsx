@@ -1,8 +1,12 @@
-import React from 'react';
+import { shadows as surfaceElevation } from '../../../theme/shadows';
+import React, { useState } from 'react';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../../../theme';
 import { Text } from '../../../components/common/Text';
+import { CircularProgressChart } from '../../../components/charts/CircularProgressChart';
+import { DayWiseAttendanceHistory } from '../../../components/charts/DayWiseAttendanceHistory';
+import { DayAttendanceRecord } from '../../../types/dashboard';
 
 export interface StudentAttendanceSummaryCardProps {
   percentage: number;
@@ -10,6 +14,7 @@ export interface StudentAttendanceSummaryCardProps {
   totalDays: number;
   status?: 'EXCELLENT' | 'GOOD' | 'WARNING';
   onViewDetails: () => void;
+  dayWiseRecords?: DayAttendanceRecord[];
 }
 
 export const StudentAttendanceSummaryCard: React.FC<StudentAttendanceSummaryCardProps> = ({
@@ -18,19 +23,20 @@ export const StudentAttendanceSummaryCard: React.FC<StudentAttendanceSummaryCard
   totalDays,
   status,
   onViewDetails,
+  dayWiseRecords = [],
 }) => {
   const { colors, spacing, borderRadius } = useTheme();
+  const [activeTab, setActiveTab] = useState<'OVERALL' | 'HISTORY'>('OVERALL');
 
   const absentDays = Math.max(0, totalDays - presentDays);
   const isCompliant = percentage >= 75;
-  const clampedProgress = Math.max(0, Math.min(100, percentage));
 
   const statusLabel =
     status === 'EXCELLENT' || percentage >= 90
       ? 'Exemplary'
       : status === 'WARNING' || percentage < 75
-      ? 'Action Required'
-      : 'On Track';
+      ? 'Below Threshold'
+      : 'Compliant';
 
   return (
     <View
@@ -51,19 +57,18 @@ export const StudentAttendanceSummaryCard: React.FC<StudentAttendanceSummaryCard
           <View
             style={[
               styles.iconWrapper,
-              { backgroundColor: colors.emeraldContainer },
+              { backgroundColor: colors.iconEmeraldBg },
             ]}
           >
-            <Ionicons name="checkbox-outline" size={17} color={colors.emerald} />
+            <Ionicons name="calendar-outline" size={17} color={colors.iconEmerald} />
           </View>
           <View>
             <Text
               variant="caption"
-              color="emerald"
               weight="700"
-              style={styles.sectionHeader}
+              style={[styles.sectionHeader, { color: colors.iconEmerald }]}
             >
-              ATTENDANCE RECORD
+              ATTENDANCE OVERVIEW
             </Text>
             <Text variant="bodySmall" color="secondary" weight="500">
               Institutional Session Compliance
@@ -71,118 +76,118 @@ export const StudentAttendanceSummaryCard: React.FC<StudentAttendanceSummaryCard
           </View>
         </View>
 
-        <TouchableOpacity
-          onPress={onViewDetails}
-          activeOpacity={0.7}
-          style={styles.actionLink}
-          accessibilityRole="button"
-          accessibilityLabel="View full attendance ledger"
-        >
-          <Text variant="caption" color="primaryBlue" weight="700">
-            Full Log →
-          </Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Metrics Row */}
-      <View style={styles.metricsRow}>
-        <View style={styles.percentBlock}>
-          <View style={styles.percentNumberRow}>
-            <Text
-              style={[
-                styles.percentText,
-                { color: colors.emerald },
-              ]}
-              weight="800"
-            >
-              {percentage.toFixed(1)}
-            </Text>
-            <Text
-              style={[
-                styles.percentUnit,
-                { color: colors.emerald },
-              ]}
-              weight="700"
-            >
-              %
-            </Text>
-          </View>
-
+        <View style={styles.headerRight}>
           <View
             style={[
               styles.statusBadge,
               {
-                backgroundColor: isCompliant ? colors.emeraldContainer : colors.coralContainer,
-                borderColor: isCompliant ? 'rgba(21, 150, 106, 0.25)' : 'rgba(217, 105, 97, 0.25)',
+                backgroundColor: isCompliant ? colors.accentContainer : colors.warningContainer,
+                borderColor: isCompliant ? 'rgba(22, 133, 117, 0.3)' : 'rgba(183, 121, 31, 0.3)',
               },
             ]}
           >
+            <View
+              style={[
+                styles.statusDot,
+                { backgroundColor: isCompliant ? colors.accent : colors.warning },
+              ]}
+            />
             <Text
               variant="caption"
               style={[
                 styles.statusBadgeText,
-                { color: isCompliant ? colors.emerald : colors.coral },
+                { color: isCompliant ? colors.accent : colors.warning },
               ]}
               weight="700"
             >
               {statusLabel}
             </Text>
           </View>
-        </View>
 
-        <View style={styles.dividerCol} />
-
-        <View style={styles.statColumns}>
-          <View style={styles.singleStat}>
-            <Text variant="caption" color="secondary" weight="600">
-              Present Sessions
+          <TouchableOpacity
+            onPress={onViewDetails}
+            activeOpacity={0.7}
+            style={styles.actionLink}
+            accessibilityRole="button"
+            accessibilityLabel="View full attendance ledger"
+          >
+            <Text variant="caption" color="primary" weight="700">
+              Ledger →
             </Text>
-            <Text variant="body" color="primary" weight="700" style={{ marginTop: 2 }}>
-              {presentDays}{' '}
-              <Text variant="caption" color="muted">
-                / {totalDays}
-              </Text>
-            </Text>
-          </View>
-
-          <View style={[styles.singleStat, { marginTop: 8 }]}>
-            <Text variant="caption" color="secondary" weight="600">
-              Recorded Absences
-            </Text>
-            <Text variant="body" color={absentDays > 0 ? 'secondary' : 'emerald'} weight="700" style={{ marginTop: 2 }}>
-              {absentDays} {absentDays === 1 ? 'day' : 'days'}
-            </Text>
-          </View>
+          </TouchableOpacity>
         </View>
       </View>
 
-      {/* Progress Track */}
-      <View style={styles.progressContainer}>
-        <View
+      {/* Segmented View Switcher: Overall vs Day-wise */}
+      <View
+        style={[
+          styles.toggleContainer,
+          { backgroundColor: colors.surfaceVariant, borderRadius: borderRadius.xs },
+        ]}
+      >
+        <TouchableOpacity
           style={[
-            styles.progressTrack,
-            { backgroundColor: colors.borderLight },
+            styles.toggleBtn,
+            activeTab === 'OVERALL' && [
+              styles.toggleBtnActive,
+              { backgroundColor: colors.surface, borderRadius: borderRadius.xs },
+            ],
           ]}
+          onPress={() => setActiveTab('OVERALL')}
+          activeOpacity={0.7}
         >
-          <View
-            style={[
-              styles.progressFill,
-              {
-                width: `${clampedProgress}%`,
-                backgroundColor: colors.emerald,
-              },
-            ]}
+          <Text
+            variant="caption"
+            weight={activeTab === 'OVERALL' ? '700' : '600'}
+            style={{
+              color: activeTab === 'OVERALL' ? colors.navy : colors.textSecondary,
+              fontSize: 11,
+            }}
+          >
+            Overall Gauge
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[
+            styles.toggleBtn,
+            activeTab === 'HISTORY' && [
+              styles.toggleBtnActive,
+              { backgroundColor: colors.surface, borderRadius: borderRadius.xs },
+            ],
+          ]}
+          onPress={() => setActiveTab('HISTORY')}
+          activeOpacity={0.7}
+        >
+          <Text
+            variant="caption"
+            weight={activeTab === 'HISTORY' ? '700' : '600'}
+            style={{
+              color: activeTab === 'HISTORY' ? colors.navy : colors.textSecondary,
+              fontSize: 11,
+            }}
+          >
+            Day-wise Log ({dayWiseRecords.length})
+          </Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Content depending on selected tab */}
+      {activeTab === 'OVERALL' ? (
+        <View style={styles.tabContent}>
+          <CircularProgressChart
+            percentage={percentage}
+            presentDays={presentDays}
+            totalDays={totalDays}
+            absentDays={absentDays}
+            threshold={75}
           />
         </View>
-        <View style={styles.benchmarkRow}>
-          <Text variant="caption" color="muted" style={{ fontSize: 9 }}>
-            Min. Requirement: 75%
-          </Text>
-          <Text variant="caption" color="muted" style={{ fontSize: 9 }}>
-            Target: 95%
-          </Text>
+      ) : (
+        <View style={styles.tabContent}>
+          <DayWiseAttendanceHistory records={dayWiseRecords} />
         </View>
-      </View>
+      )}
     </View>
   );
 };
@@ -190,26 +195,46 @@ export const StudentAttendanceSummaryCard: React.FC<StudentAttendanceSummaryCard
 const styles = StyleSheet.create({
   card: {
     borderWidth: 1,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 3,
-    elevation: 1,
+    ...surfaceElevation.sm,
   },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 10,
   },
   titleWithIcon: {
     flexDirection: 'row',
     alignItems: 'center',
   },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  statusBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+    borderWidth: 1,
+  },
+  statusDot: {
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
+    marginRight: 4,
+  },
+  statusBadgeText: {
+    fontSize: 9,
+    letterSpacing: 0.3,
+    textTransform: 'uppercase',
+  },
   iconWrapper: {
     width: 32,
     height: 32,
-    borderRadius: 8,
+    borderRadius: 7,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 10,
@@ -220,68 +245,23 @@ const styles = StyleSheet.create({
   },
   actionLink: {
     paddingVertical: 4,
-    paddingHorizontal: 8,
+    paddingHorizontal: 4,
   },
-  metricsRow: {
+  toggleContainer: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 4,
+    padding: 3,
+    marginBottom: 12,
   },
-  percentBlock: {
+  toggleBtn: {
     flex: 1,
+    paddingVertical: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  percentNumberRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
+  toggleBtnActive: {
+    ...surfaceElevation.sm,
   },
-  percentText: {
-    fontSize: 32,
-    lineHeight: 36,
-    letterSpacing: -1,
-  },
-  percentUnit: {
-    fontSize: 18,
-    marginLeft: 2,
-  },
-  statusBadge: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 4,
-    borderWidth: 1,
-    marginTop: 4,
-  },
-  statusBadgeText: {
-    fontSize: 10,
-    letterSpacing: 0.4,
-    textTransform: 'uppercase',
-  },
-  dividerCol: {
-    width: 1,
-    height: 52,
-    backgroundColor: '#E5E9EE',
-    marginHorizontal: 16,
-  },
-  statColumns: {
-    flex: 1.2,
-  },
-  singleStat: {},
-  progressContainer: {
-    marginTop: 12,
-  },
-  progressTrack: {
-    height: 6,
-    borderRadius: 3,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    borderRadius: 3,
-  },
-  benchmarkRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 4,
+  tabContent: {
+    marginTop: 2,
   },
 });

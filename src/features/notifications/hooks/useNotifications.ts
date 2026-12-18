@@ -31,12 +31,12 @@ export const useNotifications = (): UseNotificationsResult => {
     async (isManualRefresh: boolean = false) => {
       if (isManualRefresh) {
         setRefreshing(true);
-      } else if (items.length === 0) {
+      } else {
         setLoading(true);
       }
 
       try {
-        const res = await notificationsService.getNotifications(selectedCategory);
+        const res = await notificationsService.getNotifications(undefined, isManualRefresh);
         if (res.success && res.data) {
           setItems(res.data);
           setError(null);
@@ -58,7 +58,7 @@ export const useNotifications = (): UseNotificationsResult => {
         setRefreshing(false);
       }
     },
-    [selectedCategory, items.length, showToast]
+    [showToast]
   );
 
   useEffect(() => {
@@ -71,7 +71,7 @@ export const useNotifications = (): UseNotificationsResult => {
 
   const openNotification = (item: NotificationItem) => {
     setSelectedNotification(item);
-    if (!item.isRead) {
+    if (item.isRead === false) {
       notificationsService.markAsRead(item.id);
       setItems((prev) =>
         prev.map((n) => (n.id === item.id ? { ...n, isRead: true } : n))
@@ -84,7 +84,7 @@ export const useNotifications = (): UseNotificationsResult => {
   };
 
   return {
-    items,
+    items: selectedCategory === 'ALL' ? items : items.filter(item => item.category === selectedCategory),
     loading,
     refreshing,
     error,

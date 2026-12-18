@@ -1,22 +1,6 @@
-import { TextStyle, Platform } from 'react-native';
+import { TextStyle } from 'react-native';
 
-export const fontFamilies = {
-  regular: Platform.select({
-    ios: 'System',
-    android: 'Roboto',
-    default: 'System',
-  }),
-  medium: Platform.select({
-    ios: 'System',
-    android: 'Roboto-Medium',
-    default: 'System',
-  }),
-  bold: Platform.select({
-    ios: 'System',
-    android: 'Roboto-Bold',
-    default: 'System',
-  }),
-};
+export const fontFamilies = { regular: 'Jakarta', medium: 'JakartaSemibold', bold: 'JakartaBold' } as const;
 
 export const typography = {
   hero: {
@@ -78,7 +62,6 @@ export const typography = {
     lineHeight: 14,
     fontWeight: '700' as TextStyle['fontWeight'],
     letterSpacing: 0.4,
-    textTransform: 'uppercase' as TextStyle['textTransform'],
   },
   button: {
     fontSize: 15,
@@ -103,7 +86,6 @@ export const typography = {
     lineHeight: 14,
     fontWeight: '700' as TextStyle['fontWeight'],
     letterSpacing: 1.2,
-    textTransform: 'uppercase' as TextStyle['textTransform'],
   },
 } as const;
 

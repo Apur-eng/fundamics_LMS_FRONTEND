@@ -15,6 +15,8 @@ import { storageService } from '../storage/storageService';
 
 // Configurable flag for offline / mock testing: can be toggled via env
 export const USE_MOCK_API = process.env.EXPO_PUBLIC_USE_MOCK === 'true';
+// TEMP_TEST_SKIP_LOGIN: Token used by temporary test login bypass on Student LoginScreen
+export const TEST_SKIP_LOGIN_TOKEN = 'temp-test-skip-login-student';
 
 const isDev = typeof __DEV__ !== 'undefined' ? __DEV__ : process.env.NODE_ENV !== 'production';
 
@@ -175,12 +177,37 @@ class ApiClient {
   private unauthorizedHandler: (() => void) | null = null;
   private isHandlingUnauthorized: boolean = false;
 
+  // Share brief, explicitly opted-in student reads across Home and its detail tabs.
+  private studentReads = new Map<string, { request: Promise<ApiResponse<unknown>>; expires: number }>();
+
+  public getStudentRead<T>(endpoint: string, refresh = false): Promise<ApiResponse<T>> {
+    const existing = this.studentReads.get(endpoint);
+    if (existing && (existing.expires === Infinity || (!refresh && existing.expires > Date.now()))) {
+      return existing.request as Promise<ApiResponse<T>>;
+    }
+    const request = this.get<T>(endpoint);
+    const entry = { request, expires: Infinity };
+    this.studentReads.set(endpoint, entry);
+    request.then(() => {
+      entry.expires = Date.now() + 30_000;
+    }, () => {
+      if (this.studentReads.get(endpoint) === entry) this.studentReads.delete(endpoint);
+    });
+    return request;
+  }
+
   public setToken(token: string | null): void {
+    if (this.authToken !== token) this.studentReads.clear();
     this.authToken = token;
   }
 
   public getToken(): string | null {
     return this.authToken;
+  }
+
+  // TEMP_TEST_SKIP_LOGIN: Treat temporary test-bypass sessions as mock-backed so tabs render without 401 loops
+  public isMockSession(): boolean {
+    return USE_MOCK_API || this.authToken === TEST_SKIP_LOGIN_TOKEN;
   }
 
   /**

@@ -1,3 +1,4 @@
+import { layout } from '../../../components/common/WorkspaceLayout';
 import React, { useState } from 'react';
 import {
   View,
@@ -31,6 +32,7 @@ export const ForgotPasswordScreen: React.FC = () => {
   const route = useRoute<ForgotPasswordRouteProp>();
 
   const initialEmail = typeof route.params?.email === 'string' ? route.params.email.trim() : '';
+  const returnScreen = route.params?.returnScreen || 'Login';
 
   const [email, setEmail] = useState(initialEmail);
   const [loading, setLoading] = useState(false);
@@ -96,7 +98,7 @@ export const ForgotPasswordScreen: React.FC = () => {
       style={{ flex: 1, backgroundColor: colors.background }}
     >
       <ScrollView
-        contentContainerStyle={[
+        contentContainerStyle={[layout.form,
           styles.scrollContent,
           { paddingHorizontal: spacing.screenPadding, paddingTop: spacing.xl, paddingBottom: spacing.xxl },
         ]}
@@ -104,8 +106,8 @@ export const ForgotPasswordScreen: React.FC = () => {
       >
         <IconButton
           icon={<Ionicons name="arrow-back" size={24} color={colors.textPrimary} />}
-          onPress={() => navigation.navigate('Login')}
-          accessibilityLabel="Back to Login"
+          onPress={() => navigation.navigate(returnScreen as any)}
+          accessibilityLabel={returnScreen === 'TeacherLogin' ? 'Back to Faculty Portal' : 'Back to Login'}
           style={{ marginBottom: spacing.md }}
         />
 
@@ -123,7 +125,7 @@ export const ForgotPasswordScreen: React.FC = () => {
               </View>
 
               <Text variant="h2" color="primary" weight="700" align="center">
-                Instructions Dispatched
+                Check your email
               </Text>
 
               <Text
@@ -164,8 +166,8 @@ export const ForgotPasswordScreen: React.FC = () => {
               />
 
               <Button
-                title="Back to Login"
-                onPress={() => navigation.navigate('Login')}
+                title={returnScreen === 'TeacherLogin' ? 'Back to Faculty Portal' : 'Back to Login'}
+                onPress={() => navigation.navigate(returnScreen as any)}
                 variant="outline"
                 fullWidth
               />
@@ -191,7 +193,7 @@ export const ForgotPasswordScreen: React.FC = () => {
                 Recover Password
               </Text>
               <Text variant="body" color="secondary" style={{ marginTop: 6, lineHeight: 22 }}>
-                Enter your registered email address. If your email is registered with Fundamics LMS, password reset instructions and a reset token will be dispatched.
+                Enter your account email. If it is registered, we?ll send instructions for resetting your password.
               </Text>
             </View>
 

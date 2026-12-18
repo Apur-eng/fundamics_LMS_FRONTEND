@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { dashboardService } from '../../../services/api/dashboardService';
 import { StudentDashboardData } from '../../../types/dashboard';
 import { useToast } from '../../../components/feedback';
@@ -18,45 +18,47 @@ export const useStudentDashboard = (): UseStudentDashboardResult => {
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
+  const inFlight = useRef(false);
   const { showToast } = useToast();
 
   const fetchDashboard = useCallback(
     async (isManualRefresh: boolean = false) => {
+      if (inFlight.current) return;
+      inFlight.current = true;
       if (isManualRefresh) {
         setRefreshing(true);
-      } else if (!data) {
-        setLoading(true);
       }
 
       try {
-        const res = await dashboardService.getStudentDashboard();
+        const res = await dashboardService.getStudentDashboard(isManualRefresh);
         if (res.success && res.data) {
           setData(res.data);
           setError(null);
         } else {
-          const errMsg = res.error || 'Failed to load timetable and records';
+          const errMsg = 'Unable to load your academic records.';
           setError(errMsg);
           if (isManualRefresh) {
             showToast({ message: errMsg, type: 'danger' });
           }
         }
-      } catch (err: any) {
-        const errMsg = err.message || 'Network connection failed. Please retry.';
+      } catch {
+        const errMsg = 'Unable to refresh academic records. Please try again.';
         setError(errMsg);
         if (isManualRefresh) {
           showToast({ message: errMsg, type: 'danger' });
         }
       } finally {
+        inFlight.current = false;
         setLoading(false);
         setRefreshing(false);
       }
     },
-    [data, showToast]
+    [showToast]
   );
 
   useEffect(() => {
     fetchDashboard();
-  }, []);
+  }, [fetchDashboard]);
 
   const onRefresh = useCallback(() => {
     fetchDashboard(true);
@@ -67,7 +69,7 @@ export const useStudentDashboard = (): UseStudentDashboardResult => {
     loading,
     refreshing,
     error,
-    refetch: () => fetchDashboard(false),
+    refetch: () => fetchDashboard(true),
     onRefresh,
   };
 };

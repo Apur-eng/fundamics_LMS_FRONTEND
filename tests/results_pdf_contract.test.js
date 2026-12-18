@@ -149,12 +149,12 @@ test('Frontend UI Component Structure Integrity', async (t) => {
   const cardCode = fs.readFileSync(cardPath, 'utf8');
 
   await t.test('StudentResultDocumentsCard renders PDF icon, metadata, and View/Download actions', () => {
-    assert.ok(cardCode.includes('OFFICIAL SCORECARDS & REPORTS'), 'Section header must be present');
+    assert.ok(cardCode.includes('Scorecards and Answer Scripts'), 'Section header must be present');
     assert.ok(cardCode.includes('handleDownload'), 'Download handler must be present');
     assert.ok(cardCode.includes('handleView'), 'View handler must be present');
-    assert.ok(cardCode.includes('No Scorecards Published Yet'), 'Empty state must be handled');
-    assert.ok(cardCode.includes('colors.violet'), 'Must use violet theme accent');
-    assert.ok(cardCode.includes('colors.navy'), 'Must use navy primary button theme');
+    assert.ok(cardCode.includes('No examination documents published yet'), 'Empty state must be handled');
+    assert.ok(cardCode.includes('studentService.viewResultDocument(doc.resultId)'), 'Preview must use the authorized result endpoint');
+    assert.ok(cardCode.includes('studentService.downloadResultDocument(doc.resultId'), 'Download must use the published result ID');
   });
 
   const screenPath = 'D:/fundamics/fundamics_lms_frontend/src/features/results/screens/StudentResultsScreen.tsx';

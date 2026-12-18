@@ -10,7 +10,7 @@
  */
 
 import { Platform } from 'react-native';
-import { apiClient, USE_MOCK_API, ApiError } from './apiClient';
+import { apiClient, TEST_SKIP_LOGIN_TOKEN, USE_MOCK_API, ApiError } from './apiClient';
 import { storageService } from '../storage/storageService';
 import {
   User,
@@ -122,6 +122,27 @@ export const authService = {
 
       const profile = profileRes.data;
 
+      // Security: Validate that actual backend profile role matches expected portal role
+      if (credentials.selectedRole === 'TEACHER' && profile.role !== 'TEACHER') {
+        apiClient.setToken(null);
+        await storageService.clearAuth();
+        const msg =
+          profile.role === 'STUDENT'
+            ? 'Access restricted: This account is registered as a Student. Please sign in through the Student Academic Portal.'
+            : 'Access restricted: Administrator accounts must use the Admin Console.';
+        throw new ApiError(msg, 403, { actualRole: profile.role, expectedRole: 'TEACHER' }, 'ROLE_MISMATCH', 'Role Mismatch', 'PERMISSION');
+      }
+
+      if (credentials.selectedRole === 'STUDENT' && profile.role !== 'STUDENT') {
+        apiClient.setToken(null);
+        await storageService.clearAuth();
+        const msg =
+          profile.role === 'TEACHER'
+            ? 'Access restricted: This account is registered as a Faculty member. Please sign in through the Teacher / Faculty Portal.'
+            : 'Access restricted: Administrator accounts must use the Admin Console.';
+        throw new ApiError(msg, 403, { actualRole: profile.role, expectedRole: 'STUDENT' }, 'ROLE_MISMATCH', 'Role Mismatch', 'PERMISSION');
+      }
+
       const user: User = {
         id: profile.id,
         name: profile.name,
@@ -209,7 +230,7 @@ export const authService = {
     await storageService.removeItem(REFRESH_TOKEN_STORAGE_KEY);
 
     // If an active token existed, inform backend asynchronously (best-effort, idempotent)
-    if (activeToken) {
+    if (activeToken && activeToken !== TEST_SKIP_LOGIN_TOKEN) {
       try {
         await apiClient.post(
           '/auth/logout',
@@ -490,5 +511,64 @@ export const authService = {
         email: cleanEmail,
       };
     }
+  },
+
+  /**
+   * Fetches latest profile details for currently authenticated user via GET /api/v1/auth/me.
+   */
+  async getProfile(): Promise<ApiResponse<BackendUserProfileResponse>> {
+    if (apiClient.isMockSession()) {
+      await apiClient.simulateLatency(250);
+      return {
+        success: true,
+        data: {
+          id: 'mock-usr-std-001',
+          name: 'Priya Sharma',
+          email: 'priya.sharma@fundamics.in',
+          phone: '+91 98765 43210',
+          role: 'STUDENT',
+          status: 'ACTIVE',
+          student_id: 'std-uuid-001',
+          student_code: 'FND-2026-089',
+          teacher_id: null,
+          teacher_code: null,
+        },
+        timestamp: new Date().toISOString(),
+      };
+    }
+
+    const res = await apiClient.get<BackendUserProfileResponse>('/auth/me');
+    return {
+      success: true,
+      data: res.data,
+      timestamp: new Date().toISOString(),
+    };
+  },
+
+  /**
+   * Securely changes current user's password via POST /api/v1/auth/change-password.
+   */
+  async changePassword(oldPassword: string, newPassword: string): Promise<ApiResponse<{ message: string }>> {
+    if (apiClient.isMockSession()) {
+      await apiClient.simulateLatency(350);
+      return {
+        success: true,
+        data: { message: 'Password changed successfully (Mock Mode).' },
+        timestamp: new Date().toISOString(),
+      };
+    }
+
+    const res = await apiClient.post<BackendMessageResponse>('/auth/change-password', {
+      old_password: oldPassword,
+      new_password: newPassword,
+    });
+
+    return {
+      success: true,
+      data: {
+        message: res.data?.message || 'Password changed successfully.',
+      },
+      timestamp: new Date().toISOString(),
+    };
   },
 };
